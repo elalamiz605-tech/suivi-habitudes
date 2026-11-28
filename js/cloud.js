@@ -1,6 +1,9 @@
 // Momentum Cloud (optionnel) : compte, synchronisation entre appareils.
 // Le serveur : https://github.com/elalamiz605-tech/momentum-cloud
 import { store, save, replaceState, normalize } from './store.js';
+import * as L from './logic.js';
+import * as X from './crypto.js';
+import { dateKey, today, addDays } from './utils.js';
 import { t } from './i18n.js';
 import { toast } from './ui.js';
 
@@ -25,7 +28,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
     let data = null;
     try { data = r.status === 204 ? null : await r.json(); } catch (_) { /* pas de JSON */ }
     if (r.status === 401 && auth && c.token && !path.startsWith('/auth/login')) {
-      c.token = ''; save(); // session expirée ou révoquée
+      c.token = ''; c.key = ''; save(); // session expirée ou révoquée
       document.dispatchEvent(new CustomEvent('cloud-signed-out'));
       throw new Error(t('cloud.signed_out'));
     }
@@ -52,8 +55,9 @@ function messageFor(code, status) {
 export async function register(email, password) {
   const s = store.state.settings;
   const res = await api('/auth/register', { method: 'POST', body: { email, password, name: s.name, lang: s.lang }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '' });
+  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
   save();
+  await createKeys(password, res.recoveryCode);
   await afterSignIn();
   return res.recoveryCode || '';
 }
@@ -61,10 +65,113 @@ export async function register(email, password) {
 /** Mot de passe oublié : e-mail + code de secours → nouveau mot de passe, puis connexion. Renvoie le nouveau code. */
 export async function resetPassword(email, code, password) {
   const res = await api('/auth/reset', { method: 'POST', body: { email, code, password }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '' });
+  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
   save();
+  // La clé de données est enveloppée par l'ancien code : on l'ouvre avec, puis on la ré-enveloppe
+  // avec le nouveau mot de passe et le nouveau code. Un compte sans clés (ancien) en reçoit.
+  const keys = await fetchKeys();
+  if (keys) {
+    const raw = await X.unwrapDataKey(keys.rcWrap, await X.deriveWrappingKey(X.normalizeRecovery(code), keys.salt, keys.kdf));
+    await storeKeys(raw, password, res.recoveryCode, keys.salt);
+  } else await createKeys(password, res.recoveryCode);
   await afterSignIn();
   return res.recoveryCode || '';
+}
+
+// ---------- Chiffrement de bout en bout ----------
+
+export const e2eOn = () => !!cloud().key;
+const e2eSupported = () => X.supported();
+
+async function fetchKeys() {
+  try { return await api('/me/keys'); } catch (e) { if (e.status === 404) return null; throw e; }
+}
+
+/** Enveloppe la clé `raw` avec le mot de passe et le code de secours, l'envoie, la garde localement. */
+async function storeKeys(raw, password, recoveryCode, salt = X.newSalt()) {
+  const [pwKey, rcKey] = await Promise.all([X.deriveWrappingKey(password, salt), X.deriveWrappingKey(X.normalizeRecovery(recoveryCode), salt)]);
+  const [pwWrap, rcWrap] = await Promise.all([X.wrapDataKey(raw, pwKey), X.wrapDataKey(raw, rcKey)]);
+  await api('/me/keys', { method: 'PUT', body: { salt, kdf: X.KDF, pwWrap, rcWrap } });
+  cloud().key = raw;
+  save();
+}
+
+async function createKeys(password, recoveryCode) {
+  if (!e2eSupported() || !recoveryCode) return;
+  await storeKeys(X.newDataKey(), password, recoveryCode);
+}
+
+/** À la connexion : ouvre l'enveloppe avec le mot de passe. Un compte créé avant le chiffrement n'a pas de clés :
+ *  on en crée, ce qui demande un nouveau code de secours (renvoyé pour être montré une fois). */
+async function openKeys(password) {
+  if (!e2eSupported()) return '';
+  const keys = await fetchKeys();
+  if (keys) {
+    const wk = await X.deriveWrappingKey(password, keys.salt, keys.kdf);
+    cloud().key = await X.unwrapDataKey(keys.pwWrap, wk);
+    save();
+    return '';
+  }
+  const { recoveryCode } = await api('/auth/recovery', { method: 'POST' });
+  await storeKeys(X.newDataKey(), password, recoveryCode);
+  return recoveryCode;
+}
+
+/** Nouveau code de secours : l'enveloppe correspondante est refaite (le mot de passe ne change pas). */
+export async function newRecoveryCode() {
+  const keys = await fetchKeys();
+  if (keys && !cloud().key) throw new Error(t('e2e.no_key'));
+  const { recoveryCode } = await api('/auth/recovery', { method: 'POST' });
+  if (keys) {
+    const rcWrap = await X.wrapDataKey(cloud().key, await X.deriveWrappingKey(X.normalizeRecovery(recoveryCode), keys.salt, keys.kdf));
+    await api('/me/keys', { method: 'PUT', body: { salt: keys.salt, kdf: keys.kdf, pwWrap: keys.pwWrap, rcWrap } });
+  }
+  return recoveryCode;
+}
+
+/** Ce que le serveur voit en clair : juste de quoi envoyer les rappels et afficher le défi entre amis. */
+function digest() {
+  const s = store.state;
+  const habits = s.habits.filter((h) => !h.archived);
+  const tday = today(), k = dateKey(tday);
+  const prog = L.todayProgress(habits);
+  const plan = {};
+  for (let i = 0; i < 8; i++) {
+    const d = addDays(tday, i), dk = dateKey(d);
+    const due = habits.filter((h) => L.isDueToday(h, d));
+    plan[dk] = { due: due.map((h) => h.name.slice(0, 80)), reminders: due.flatMap((h) => (h.reminders || []).map((time) => ({ name: h.name.slice(0, 80), time }))) };
+  }
+  const best = habits.reduce((m, h) => Math.max(m, L.currentStreak(h)), 0);
+  return {
+    updatedAt: s.updatedAt, lang: s.settings.lang, dayStart: s.settings.dayStart || 0, recapTime: s.settings.recapTime || '',
+    today: { date: k, done: prog.done, total: prog.total, perfect: prog.total > 0 && prog.done === prog.total, left: prog.due.filter((h) => !L.isDone(h, k)).map((h) => h.name.slice(0, 80)) },
+    plan, bestStreak: best,
+  };
+}
+
+/** L'état tel qu'il part : sans les secrets locaux ni le compte lui-même. */
+function exportable() {
+  const s = structuredClone(store.state);
+  delete s.settings.cloud;
+  s.settings.sync = { ...s.settings.sync, token: '' };
+  s.settings.ai = { ...s.settings.ai, key: '' };
+  delete s.fresh;
+  return s;
+}
+
+async function outbound() {
+  if (!e2eOn()) return exportable();
+  return { enc: await X.encryptJSON(exportable(), cloud().key), meta: digest() };
+}
+
+/** Lit une réponse /data : déchiffre si besoin. Renvoie { data, version, updatedAt }. */
+async function inbound(remote) {
+  if (remote.data && remote.data.enc) {
+    if (!cloud().key) throw new Error(t('e2e.no_key'));
+    const data = await X.decryptJSON(remote.data.enc, cloud().key);
+    return { data, version: remote.version, updatedAt: data.updatedAt || remote.data.meta?.updatedAt || '' };
+  }
+  return { data: remote.data, version: remote.version, updatedAt: remote.data?.updatedAt || '' };
 }
 
 /** Appareils connectés (sessions) et déconnexion d'un seul appareil. */
@@ -78,20 +185,21 @@ export function deviceLabel(ua = '') {
   return [br, os].filter(Boolean).join(' · ') || '?';
 }
 
-/** Nouveau code de secours (l'ancien ne marche plus). */
-export const newRecoveryCode = async () => (await api('/auth/recovery', { method: 'POST' })).recoveryCode;
 
+/** Connexion. Renvoie un nouveau code de secours si le compte vient de recevoir ses clés de chiffrement. */
 export async function login(email, password) {
   const res = await api('/auth/login', { method: 'POST', body: { email, password }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '' });
+  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
   save();
+  const fresh = await openKeys(password);
   await afterSignIn();
+  return fresh;
 }
 
 /** Première synchro après connexion : on prend la version la plus récente des deux côtés. */
 async function afterSignIn() {
   let remote = null;
-  try { remote = await api('/data'); } catch (e) { if (e.status !== 404) throw e; }
+  try { remote = await inbound(await api('/data')); } catch (e) { if (e.status !== 404) throw e; }
   const local = store.state;
   // Des données locales « qui comptent » : au moins une validation ou une tâche.
   const localHasWork = local.habits.some((h) => Object.keys(h.log || {}).length) || local.tasks.length > 0;
@@ -102,14 +210,14 @@ async function afterSignIn() {
 
 export async function logout({ everywhere = false } = {}) {
   try { await api(everywhere ? '/auth/logout-all' : '/auth/logout', { method: 'POST' }); } catch (_) { /* déjà déconnecté */ }
-  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '' });
+  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '', key: '' });
   save();
   toast(t('cloud.signed_out'));
 }
 
 export async function deleteAccount(password) {
   await api('/me', { method: 'DELETE', body: { password } });
-  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '' });
+  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '', key: '' });
   save();
   toast(t('cloud.deleted'));
 }
@@ -132,7 +240,7 @@ export async function push({ quiet = false } = {}) {
   if (!isSignedIn()) return false;
   const c = cloud();
   try {
-    const res = await api('/data', { method: 'PUT', body: { data: store.state, baseVersion: c.version || undefined } });
+    const res = await api('/data', { method: 'PUT', body: { data: await outbound(), baseVersion: c.version || undefined } });
     c.version = res.version; c.lastAt = new Date().toISOString();
     save();
     if (!quiet) toast(t('cloud.pushed'));
@@ -140,8 +248,8 @@ export async function push({ quiet = false } = {}) {
   } catch (e) {
     if (e.status === 409) {
       // Un autre appareil a écrit entre-temps : le plus récent gagne, puis on renvoie.
-      const remote = await api('/data');
-      if (remote.data.updatedAt > store.state.updatedAt) { applyRemote(remote); if (!quiet) toast(t('cloud.pulled')); return true; }
+      const remote = await inbound(await api('/data'));
+      if (remote.updatedAt > store.state.updatedAt) { applyRemote(remote); if (!quiet) toast(t('cloud.pulled')); return true; }
       c.version = remote.version; save();
       return push({ quiet });
     }
@@ -153,9 +261,9 @@ export async function push({ quiet = false } = {}) {
 export async function pull({ quiet = false } = {}) {
   if (!isSignedIn()) return false;
   try {
-    const remote = await api('/data');
+    const remote = await inbound(await api('/data'));
     if (remote.version === cloud().version && !quiet) { toast(t('settings.sync_same')); return false; }
-    if (!quiet && remote.data.updatedAt < store.state.updatedAt && !confirm(t('settings.sync_conflict'))) return false;
+    if (!quiet && remote.updatedAt < store.state.updatedAt && !confirm(t('settings.sync_conflict'))) return false;
     applyRemote(remote);
     if (!quiet) toast(t('cloud.pulled'));
     return true;
@@ -172,8 +280,8 @@ export function autoCloud(event) {
   const c = cloud();
   if (!c.token || c.auto === false || !navigator.onLine) return;
   if (event === 'start') {
-    api('/data').then((remote) => {
-      if (remote.version !== c.version && remote.data.updatedAt > store.state.updatedAt) { applyRemote(remote); toast(t('cloud.pulled')); }
+    api('/data').then(inbound).then((remote) => {
+      if (remote.version !== c.version && remote.updatedAt > store.state.updatedAt) { applyRemote(remote); toast(t('cloud.pulled')); }
     }).catch(() => {});
   } else {
     if (skipNextPush) { skipNextPush = false; return; }

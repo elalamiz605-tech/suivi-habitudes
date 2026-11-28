@@ -1192,3 +1192,8 @@ input.mono { font-family: var(--mono); letter-spacing: 0.06em; text-transform: u
 .devices li > div { flex: 1; min-width: 0; }
 .devices b { display: block; font-weight: 500; font-size: 13px; }
 .devices small { color: var(--text-3); font-size: 12px; }
+
+/* ---------- Chiffrement de bout en bout ---------- */
+.e2e-line { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.e2e-line .ic { width: 15px; height: 15px; color: var(--warn); }
+.e2e-line.on .ic { color: var(--signal); }

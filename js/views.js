@@ -4,7 +4,7 @@ import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
-import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel } from './cloud.js';
+import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn } from './cloud.js';
 import { installState } from './pwa.js';
 import { permission as notifPermission, supported as notifSupported } from './reminders.js';
 import { listSnapshots } from './backup.js';
@@ -749,6 +749,7 @@ export function viewSettings(s, ui = {}) {
       <div class="panel-head"><h3>${icon('cloud')}${t('cloud.title')}</h3>${isSignedIn() ? `<span class="muted">${esc(st.cloud.email)}</span>` : ''}</div>
       ${isSignedIn() ? `
       <p class="muted">${t('cloud.signed_in_hint')}</p>
+      <p class="e2e-line ${e2eOn() ? 'on' : ''}">${icon(e2eOn() ? 'lock' : 'alert')}${t(e2eOn() ? 'e2e.on' : 'e2e.off')}</p>
       <label class="switch"><input type="checkbox" data-setting="cloudAuto" ${st.cloud.auto !== false ? 'checked' : ''}><span class="track"></span><span>${t('cloud.auto')}</span></label>
       <div class="btn-row">
         <button class="btn" data-action="cloud-push">${icon('upload')}${t('settings.sync_push')}</button>

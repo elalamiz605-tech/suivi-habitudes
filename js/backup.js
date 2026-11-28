@@ -10,8 +10,15 @@ const st = () => store.state;
 
 // ---------- JSON ----------
 
+/** Copie de l'état sans le jeton de session ni la clé de chiffrement : une sauvegarde qui fuit ne donne pas accès au compte. */
+export function portable() {
+  const s = structuredClone(st());
+  if (s.settings?.cloud) s.settings.cloud = { ...s.settings.cloud, token: '', key: '' };
+  return s;
+}
+
 export function exportJSON() {
-  download(`momentum-${dateKey(today())}.json`, JSON.stringify(st(), null, 2));
+  download(`momentum-${dateKey(today())}.json`, JSON.stringify(portable(), null, 2));
   toast(t('settings.exported'));
 }
 
@@ -76,7 +83,7 @@ async function pipe(bytes, Ctor, fmt) {
 }
 
 export async function makeTransferCode() {
-  const json = new TextEncoder().encode(JSON.stringify(st()));
+  const json = new TextEncoder().encode(JSON.stringify(portable()));
   if ('CompressionStream' in window) return 'MMT1.' + b64(await pipe(json, CompressionStream, 'deflate-raw'));
   return 'MMT0.' + b64(json);
 }

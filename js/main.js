@@ -416,7 +416,9 @@ const actions = {
   async 'buddy-invite'() { try { ui.inviteCode = (await C.buddyInvite()).code; render(); } catch (e) { toast(e.message); } },
   async 'buddy-copy'() { try { await navigator.clipboard.writeText(ui.inviteCode); toast(t('common.copied')); } catch (_) { document.getElementById('invite-code')?.focus(); } },
   async 'buddy-remove'(el) { try { await C.buddyRemove(el.dataset.id); await refreshBuddies(true); render(); } catch (e) { toast(e.message); } },
-  async 'cloud-login'(el, e) { await cloudSubmit(C.login); },
+  async 'cloud-login'() {
+    await cloudSubmit(async (email, password) => { const code = await C.login(email, password); if (code) setTimeout(() => F.openRecoveryModal(code, { fresh: true, e2e: true }), 50); });
+  },
   async 'cloud-register'() {
     await cloudSubmit(async (email, password) => { const code = await C.register(email, password); if (code) setTimeout(() => F.openRecoveryModal(code), 50); });
   },
@@ -622,7 +624,7 @@ async function cloudSubmit(fn) {
   err.hidden = true;
   try { await fn(email, password); ui.pushOn = !!(await C.pushSubscription()); await refreshBuddies(true); render(); } catch (e) { err.textContent = e.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
 }
-viewEl.addEventListener('submit', (e) => { if (e.target.id === 'cloud-form') { e.preventDefault(); cloudSubmit(C.login); } });
+viewEl.addEventListener('submit', (e) => { if (e.target.id === 'cloud-form') { e.preventDefault(); actions['cloud-login'](); } });
 viewEl.addEventListener('submit', async (e) => {
   if (e.target.id !== 'buddy-form') return;
   e.preventDefault();

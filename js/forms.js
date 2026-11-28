@@ -468,11 +468,11 @@ export function openRoutinePlayer(r) {
 // ---------- Compte : code de secours, mot de passe oublié ----------
 
 /** Montre le code de secours une seule fois, avec copie et case « je l'ai noté ». */
-export function openRecoveryModal(code, { fresh = false } = {}) {
+export function openRecoveryModal(code, { fresh = false, e2e = false } = {}) {
   open(`
     ${head(`${icon('key')}${t('recovery.title')}`)}
     <div class="modal-body">
-      <p class="muted">${t(fresh ? 'recovery.fresh_text' : 'recovery.text')}</p>
+      <p class="muted">${t(e2e ? 'e2e.migrated_text' : fresh ? 'recovery.fresh_text' : 'recovery.text')}</p>
       <div class="recovery-code" id="recovery-code">${esc(code)}</div>
       <div class="btn-row center"><button type="button" class="btn" data-copy>${icon('copy')}${t('common.copy')}</button></div>
       <label class="check-line"><input type="checkbox" name="saved"><span>${t('recovery.saved_check')}</span></label>

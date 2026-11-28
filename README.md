@@ -51,6 +51,8 @@
 - **Push reminders with the app closed** (iPhone included once installed): each device subscribes, the server sends reminders and the evening recap at the right time in your timezone.
 - **Buddy challenge**: a 6-character invite code links two accounts; each sees the other's day (done/total, perfect day, best streak) on the Today page, nothing more.
 - **AI coach without a key**: when the server has one, the weekly review is written server-side.
+- **End-to-end encryption**: habits, tasks, notes and moods are encrypted on the device (AES-256-GCM) before upload; the key is wrapped by your password and by your recovery code, so a forgotten password does not lose your data. The server only sees a small digest (habit names with reminder times, today's counters, best streak) for reminders and the buddy challenge.
+- **Security**: per-account lockout after repeated failures, signed-in devices list with per-device sign-out, strict Content Security Policy, dependency audit in CI. Details in [SECURITY.md](SECURITY.md).
 - Server: [momentum-cloud](https://github.com/elalamiz605-tech/momentum-cloud) (Node.js, Express, PostgreSQL). The server address can be changed in Settings to self-host it. Local secrets (gist token, Claude key) never leave the device.
 
 ### 💾 Backup and sync (no account)
