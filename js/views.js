@@ -4,7 +4,7 @@ import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
-import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn } from './cloud.js';
+import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn } from './cloud.js';
 import { installState } from './pwa.js';
 import { permission as notifPermission, supported as notifSupported } from './reminders.js';
 import { listSnapshots } from './backup.js';
@@ -757,6 +757,7 @@ export function viewSettings(s, ui = {}) {
         <button class="btn ghost" data-action="cloud-logout">${t('cloud.sign_out')}</button>
       </div>
       <p class="muted">${st.cloud.lastAt ? t('settings.sync_last', { date: fmtDateTime(new Date(st.cloud.lastAt)) }) : t('settings.sync_never')}</p>
+      <div class="twofa-row"><div><b>${icon('lock')}${t('twofa.title')}</b><small>${t(twofaOn() ? 'twofa.on' : 'twofa.off')}</small></div>${twofaOn() ? `<button class="btn sm ghost" data-action="twofa-disable">${t('twofa.disable')}</button>` : `<button class="btn sm" data-action="twofa-enable">${t('twofa.enable')}</button>`}</div>
       <details class="more" ${ui.sessions?.length > 1 ? 'open' : ''}><summary>${t('devices.title')}${ui.sessions ? ` (${ui.sessions.length})` : ''}</summary>
         ${ui.sessions ? `<ul class="devices">${ui.sessions.map((x) => `<li class="${x.current ? 'current' : ''}"><span class="dev-ic">${icon(/iPhone|iPad|Android/.test(x.userAgent) ? 'phone' : 'keyboard')}</span><div><b>${esc(deviceLabel(x.userAgent))}${x.current ? ` <span class="tag">${t('devices.this')}</span>` : ''}</b><small>${t('devices.last_used', { date: fmtDateTime(new Date(x.lastUsedAt)) })}</small></div>${x.current ? '' : `<button class="btn sm" data-action="cloud-revoke" data-id="${x.id}">${t('devices.revoke')}</button>`}</li>`).join('')}</ul>` : `<p class="muted">${t('common.loading')}</p>`}
         <p class="muted">${t('devices.hint')}</p>

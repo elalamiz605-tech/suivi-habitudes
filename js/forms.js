@@ -519,6 +519,86 @@ export function openResetModal(email, onReset) {
   });
 }
 
+// ---------- Double authentification ----------
+
+/** Petite fenêtre « code à 6 chiffres » (connexion) ou « mot de passe + code » (désactivation). */
+export function openCodeModal({ title, text, password = false, submitLabel = t('common.save') }, onSubmit) {
+  open(`
+    ${head(`${icon('lock')}${title}`)}
+    <div class="modal-body">
+      <p class="muted">${text}</p>
+      ${password ? `<label class="field"><span>${t('cloud.password')}</span><input name="password" type="password" autocomplete="current-password" required></label>` : ''}
+      <label class="field"><span>${t('twofa.code')}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="123 456" class="mono" required ${password ? '' : 'autofocus'}></label>
+      <p class="form-error" data-error hidden></p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn primary">${icon('check')}${submitLabel}</button></footer>`,
+  (form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector('[data-error]');
+      const code = form.code.value.replace(/\s/g, '');
+      if (!/^\d{6}$/.test(code)) { err.textContent = t('twofa.invalid'); err.hidden = false; return; }
+      form.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      err.hidden = true;
+      try { await onSubmit(code, password ? form.password.value : ''); modal().close(); }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+    });
+  }, 'narrow');
+}
+
+/** Activation : QR code à scanner, secret en clair, premier code pour confirmer. */
+export async function openTwoFaSetupModal(setup, onEnable) {
+  let svg = '';
+  try {
+    const { default: qrcode } = await import('../vendor/qrcode.js');
+    const q = qrcode(0, 'M'); q.addData(setup.otpauth); q.make();
+    svg = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch (_) { /* pas de QR : le secret suffit */ }
+  open(`
+    ${head(`${icon('lock')}${t('twofa.title')}`)}
+    <div class="modal-body">
+      <p class="muted">${t('twofa.setup_text')}</p>
+      ${svg ? `<div class="qr" aria-label="${t('twofa.qr_alt')}">${svg}</div>` : ''}
+      <p class="muted">${t('twofa.secret_label')}</p>
+      <div class="recovery-code">${esc(setup.secret.match(/.{1,4}/g).join(' '))}</div>
+      <label class="field"><span>${t('twofa.confirm')}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" class="mono" required autofocus></label>
+      <p class="form-error" data-error hidden></p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn primary">${icon('check')}${t('twofa.enable')}</button></footer>`,
+  (form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector('[data-error]');
+      const code = form.code.value.replace(/\s/g, '');
+      if (!/^\d{6}$/.test(code)) { err.textContent = t('twofa.invalid'); err.hidden = false; return; }
+      form.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      try { await onEnable(code); modal().close(); }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+    });
+  }, 'narrow');
+}
+
+/** Demande le mot de passe (activation de la 2FA). */
+export function openPasswordModal({ title, text }, onSubmit) {
+  open(`
+    ${head(title)}
+    <div class="modal-body">
+      <p class="muted">${text}</p>
+      <label class="field"><span>${t('cloud.password')}</span><input name="password" type="password" autocomplete="current-password" required autofocus></label>
+      <p class="form-error" data-error hidden></p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn primary">${icon('check')}${t('twofa.continue')}</button></footer>`,
+  (form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector('[data-error]');
+      form.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      try { await onSubmit(form.password.value); modal().close(); }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+    });
+  }, 'narrow');
+}
+
 // ---------- Tâche ----------
 
 export function openTaskModal(existing, defaults = {}) {

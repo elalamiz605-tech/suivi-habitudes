@@ -76,7 +76,7 @@ export function defaultSettings() {
     lastReviewWeek: '', // dernière semaine dont le bilan a été consulté
     reviews: {}, // { 'AAAA-MM-JJ (lundi)': { ai: 'texte du coach' } }
     sync: { token: '', gistId: '', auto: false, lastAt: '' },
-    cloud: { url: '', token: '', email: '', version: 0, auto: true, lastAt: '', key: '' }, // compte Momentum Cloud (optionnel) ; key = clé de chiffrement locale
+    cloud: { url: '', token: '', email: '', version: 0, auto: true, lastAt: '', key: '', totp: false }, // compte Momentum Cloud (optionnel) ; key = clé de chiffrement locale
   };
 }
 

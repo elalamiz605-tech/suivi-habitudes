@@ -27,14 +27,15 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
     const r = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal });
     let data = null;
     try { data = r.status === 204 ? null : await r.json(); } catch (_) { /* pas de JSON */ }
-    if (r.status === 401 && auth && c.token && !path.startsWith('/auth/login')) {
+    // Seule une session inconnue ou expirée déconnecte ; un mauvais mot de passe ou code n'y touche pas.
+    if (r.status === 401 && auth && c.token && data?.error === 'unauthorized') {
       c.token = ''; c.key = ''; save(); // session expirée ou révoquée
       document.dispatchEvent(new CustomEvent('cloud-signed-out'));
       throw new Error(t('cloud.signed_out'));
     }
     if (!r.ok) {
-      const err = new Error(messageFor(data?.error, r.status));
-      err.status = r.status; err.data = data;
+      const err = new Error(messageFor(data?.error, r.status, data));
+      err.status = r.status; err.data = data; err.code = data?.error;
       throw err;
     }
     return data;
@@ -45,8 +46,9 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
   } finally { clearTimeout(slow); clearTimeout(timer); }
 }
 
-function messageFor(code, status) {
-  const known = { email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large' };
+function messageFor(code, status, data) {
+  const known = { email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
+  if (code === 'too_many_attempts') return t('cloud.err_locked', { min: Math.max(1, Math.ceil((data?.details?.retryAfter || 60) / 60)) });
   return known[code] ? t(known[code]) : `${t('cloud.err_server')} (${status})`;
 }
 
@@ -174,6 +176,13 @@ async function inbound(remote) {
   return { data: remote.data, version: remote.version, updatedAt: remote.data?.updatedAt || '' };
 }
 
+// ---------- Double authentification (TOTP) ----------
+
+export const twofaOn = () => !!cloud().totp;
+export const twofaSetup = (password) => api('/me/2fa/setup', { method: 'POST', body: { password } });
+export async function twofaEnable(code) { await api('/me/2fa/enable', { method: 'POST', body: { code } }); cloud().totp = true; save(); }
+export async function twofaDisable(password, code) { await api('/me/2fa/disable', { method: 'POST', body: { password, code } }); cloud().totp = false; save(); }
+
 /** Appareils connectés (sessions) et déconnexion d'un seul appareil. */
 export const sessions = async () => (await api('/me/sessions')).sessions;
 export const revokeSession = (id) => api(`/me/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
@@ -187,9 +196,9 @@ export function deviceLabel(ua = '') {
 
 
 /** Connexion. Renvoie un nouveau code de secours si le compte vient de recevoir ses clés de chiffrement. */
-export async function login(email, password) {
-  const res = await api('/auth/login', { method: 'POST', body: { email, password }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
+export async function login(email, password, code = '') {
+  const res = await api('/auth/login', { method: 'POST', body: code ? { email, password, code } : { email, password }, auth: false });
+  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '', totp: !!res.user.totp });
   save();
   const fresh = await openKeys(password);
   await afterSignIn();

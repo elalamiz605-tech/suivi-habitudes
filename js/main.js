@@ -417,7 +417,7 @@ const actions = {
   async 'buddy-copy'() { try { await navigator.clipboard.writeText(ui.inviteCode); toast(t('common.copied')); } catch (_) { document.getElementById('invite-code')?.focus(); } },
   async 'buddy-remove'(el) { try { await C.buddyRemove(el.dataset.id); await refreshBuddies(true); render(); } catch (e) { toast(e.message); } },
   async 'cloud-login'() {
-    await cloudSubmit(async (email, password) => { const code = await C.login(email, password); if (code) setTimeout(() => F.openRecoveryModal(code, { fresh: true, e2e: true }), 50); });
+    await cloudSubmit(async (email, password, code) => { const fresh = await C.login(email, password, code); if (fresh) setTimeout(() => F.openRecoveryModal(fresh, { fresh: true, e2e: true }), 50); });
   },
   async 'cloud-register'() {
     await cloudSubmit(async (email, password) => { const code = await C.register(email, password); if (code) setTimeout(() => F.openRecoveryModal(code), 50); });
@@ -431,6 +431,15 @@ const actions = {
       render();
       if (fresh) setTimeout(() => F.openRecoveryModal(fresh, { fresh: true }), 50);
     });
+  },
+  'twofa-enable'() {
+    F.openPasswordModal({ title: t('twofa.title'), text: t('twofa.password_prompt') }, async (password) => {
+      const setup = await C.twofaSetup(password);
+      setTimeout(() => F.openTwoFaSetupModal(setup, async (code) => { await C.twofaEnable(code); ui.sessions = null; toast(t('twofa.enabled_toast')); render(); }), 50);
+    });
+  },
+  'twofa-disable'() {
+    F.openCodeModal({ title: t('twofa.disable'), text: t('twofa.disable_text'), password: true, submitLabel: t('twofa.disable') }, async (code, password) => { await C.twofaDisable(password, code); toast(t('twofa.disabled_toast')); render(); });
   },
   async 'cloud-revoke'(el) {
     try { await C.revokeSession(el.dataset.id); ui.sessions = null; toast(t('devices.revoked')); render(); } catch (e) { toast(e.message); }
@@ -622,7 +631,16 @@ async function cloudSubmit(fn) {
   if (!email || password.length < 8) { err.textContent = t('cloud.err_validation'); err.hidden = false; return; }
   form.querySelectorAll('button').forEach((b) => (b.disabled = true));
   err.hidden = true;
-  try { await fn(email, password); ui.pushOn = !!(await C.pushSubscription()); await refreshBuddies(true); render(); } catch (e) { err.textContent = e.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+  const done = async () => { ui.pushOn = !!(await C.pushSubscription()); await refreshBuddies(true); render(); };
+  try { await fn(email, password); await done(); } catch (e) {
+    if (e.code === 'totp_required') {
+      // Deuxième facteur : on redemande avec le code à 6 chiffres.
+      F.openCodeModal({ title: t('twofa.login_title'), text: t('twofa.required'), submitLabel: t('cloud.sign_in') }, async (code) => { await fn(email, password, code); await done(); });
+      form.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      return;
+    }
+    err.textContent = e.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false));
+  }
 }
 viewEl.addEventListener('submit', (e) => { if (e.target.id === 'cloud-form') { e.preventDefault(); actions['cloud-login'](); } });
 viewEl.addEventListener('submit', async (e) => {

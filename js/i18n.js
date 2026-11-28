@@ -1041,3 +1041,29 @@ addTranslations('en', { 'devices.title': 'Signed-in devices', 'devices.this': 't
 addTranslations('fr', { 'e2e.on': 'Chiffrement de bout en bout activé : le serveur ne peut pas lire vos habitudes, tâches et notes.', 'e2e.off': 'Chiffrement non disponible sur cet appareil : reconnectez-vous depuis un navigateur récent.', 'e2e.no_key': 'Clé de chiffrement absente sur cet appareil : déconnectez-vous puis reconnectez-vous.', 'e2e.migrated_text': 'Le chiffrement de bout en bout est maintenant activé sur votre compte. Voici votre nouveau code de secours : l’ancien ne fonctionne plus. Notez-le, il n’est affiché qu’une fois.' });
 addTranslations('es', { 'e2e.on': 'Cifrado de extremo a extremo activado: el servidor no puede leer tus hábitos, tareas ni notas.', 'e2e.off': 'Cifrado no disponible en este dispositivo: vuelve a iniciar sesión desde un navegador reciente.', 'e2e.no_key': 'Falta la clave de cifrado en este dispositivo: cierra la sesión y vuelve a iniciarla.', 'e2e.migrated_text': 'El cifrado de extremo a extremo está ahora activado en tu cuenta. Este es tu nuevo código de recuperación: el anterior ya no funciona. Guárdalo, solo se muestra una vez.' });
 addTranslations('en', { 'e2e.on': 'End-to-end encryption on: the server cannot read your habits, tasks or notes.', 'e2e.off': 'Encryption unavailable on this device: sign in again from a recent browser.', 'e2e.no_key': 'The encryption key is missing on this device: sign out, then sign in again.', 'e2e.migrated_text': 'End-to-end encryption is now enabled on your account. Here is your new recovery code: the old one no longer works. Save it, it is shown only once.' });
+
+// ---------- Double authentification ----------
+addTranslations('fr', {
+  'twofa.title': 'Double authentification', 'twofa.on': 'Activée : un code à 6 chiffres est demandé à chaque connexion.', 'twofa.off': 'Désactivée. Avec une appli d’authentification (Google Authenticator, Authy…), un mot de passe volé ne suffit plus.',
+  'twofa.enable': 'Activer', 'twofa.disable': 'Désactiver', 'twofa.continue': 'Continuer', 'twofa.password_prompt': 'Confirmez votre mot de passe pour commencer.',
+  'twofa.setup_text': 'Scannez ce QR code avec votre appli d’authentification, ou saisissez la clé à la main. Puis entrez le code affiché pour confirmer.', 'twofa.qr_alt': 'QR code à scanner', 'twofa.secret_label': 'Clé secrète (à saisir si vous ne pouvez pas scanner)',
+  'twofa.confirm': 'Code affiché par l’appli', 'twofa.code': 'Code à 6 chiffres', 'twofa.enabled_toast': 'Double authentification activée. Les autres appareils ont été déconnectés.', 'twofa.disabled_toast': 'Double authentification désactivée',
+  'twofa.login_title': 'Code de vérification', 'twofa.required': 'Entrez le code à 6 chiffres de votre appli d’authentification.', 'twofa.invalid': 'Code incorrect ou déjà utilisé. Attendez le prochain code.',
+  'twofa.disable_text': 'Confirmez votre mot de passe et le code actuel pour désactiver.', 'cloud.err_locked': 'Trop de tentatives. Réessayez dans {min} min.',
+});
+addTranslations('es', {
+  'twofa.title': 'Autenticación en dos pasos', 'twofa.on': 'Activada: se pide un código de 6 dígitos en cada inicio de sesión.', 'twofa.off': 'Desactivada. Con una app de autenticación (Google Authenticator, Authy…), una contraseña robada ya no basta.',
+  'twofa.enable': 'Activar', 'twofa.disable': 'Desactivar', 'twofa.continue': 'Continuar', 'twofa.password_prompt': 'Confirma tu contraseña para empezar.',
+  'twofa.setup_text': 'Escanea este código QR con tu app de autenticación o introduce la clave a mano. Luego escribe el código mostrado para confirmar.', 'twofa.qr_alt': 'Código QR para escanear', 'twofa.secret_label': 'Clave secreta (si no puedes escanear)',
+  'twofa.confirm': 'Código que muestra la app', 'twofa.code': 'Código de 6 dígitos', 'twofa.enabled_toast': 'Autenticación en dos pasos activada. Los demás dispositivos se han desconectado.', 'twofa.disabled_toast': 'Autenticación en dos pasos desactivada',
+  'twofa.login_title': 'Código de verificación', 'twofa.required': 'Introduce el código de 6 dígitos de tu app de autenticación.', 'twofa.invalid': 'Código incorrecto o ya usado. Espera al siguiente.',
+  'twofa.disable_text': 'Confirma tu contraseña y el código actual para desactivar.', 'cloud.err_locked': 'Demasiados intentos. Inténtalo en {min} min.',
+});
+addTranslations('en', {
+  'twofa.title': 'Two-factor authentication', 'twofa.on': 'On: a 6-digit code is required at every sign-in.', 'twofa.off': 'Off. With an authenticator app (Google Authenticator, Authy…), a stolen password is no longer enough.',
+  'twofa.enable': 'Enable', 'twofa.disable': 'Disable', 'twofa.continue': 'Continue', 'twofa.password_prompt': 'Confirm your password to start.',
+  'twofa.setup_text': 'Scan this QR code with your authenticator app, or type the key by hand. Then enter the code it shows to confirm.', 'twofa.qr_alt': 'QR code to scan', 'twofa.secret_label': 'Secret key (if you cannot scan)',
+  'twofa.confirm': 'Code shown by the app', 'twofa.code': '6-digit code', 'twofa.enabled_toast': 'Two-factor authentication enabled. Other devices were signed out.', 'twofa.disabled_toast': 'Two-factor authentication disabled',
+  'twofa.login_title': 'Verification code', 'twofa.required': 'Enter the 6-digit code from your authenticator app.', 'twofa.invalid': 'Wrong or already used code. Wait for the next one.',
+  'twofa.disable_text': 'Confirm your password and the current code to disable.', 'cloud.err_locked': 'Too many attempts. Try again in {min} min.',
+});
