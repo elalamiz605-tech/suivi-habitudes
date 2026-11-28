@@ -108,6 +108,8 @@ function render() {
   if (route === 'year') mountYear();
   else unmountYear();
   if ((route === 'today' || route === 'settings') && C.isSignedIn()) refreshBuddies();
+  if (route === 'settings' && C.isSignedIn() && !ui.sessions) refreshSessions();
+  if (!C.isSignedIn()) ui.sessions = null;
   if (route === 'review' && s.settings.lastReviewWeek !== reviewWeek().key) { s.settings.lastReviewWeek = reviewWeek().key; S.save(); }
 }
 
@@ -428,13 +430,16 @@ const actions = {
       if (fresh) setTimeout(() => F.openRecoveryModal(fresh, { fresh: true }), 50);
     });
   },
+  async 'cloud-revoke'(el) {
+    try { await C.revokeSession(el.dataset.id); ui.sessions = null; toast(t('devices.revoked')); render(); } catch (e) { toast(e.message); }
+  },
   async 'cloud-recovery'() {
     if (!confirm(t('recovery.new_confirm'))) return;
     try { F.openRecoveryModal(await C.newRecoveryCode(), { fresh: true }); } catch (e) { toast(e.message); }
   },
   'cloud-push': () => C.push(),
   'cloud-pull': () => C.pull(),
-  async 'cloud-logout'() { await C.logout(); ui.buddies = []; ui.inviteCode = ''; render(); },
+  async 'cloud-logout'() { await C.logout(); ui.buddies = []; ui.inviteCode = ''; ui.sessions = null; render(); },
   async 'cloud-logout-all'() { await C.logout({ everywhere: true }); render(); },
   async 'cloud-delete'() {
     const pw = prompt(t('cloud.delete_confirm'));
@@ -628,6 +633,10 @@ viewEl.addEventListener('submit', async (e) => {
   catch (ex) { err.textContent = ex.status === 404 ? t('buddy.bad_code') : ex.status === 400 ? t('buddy.own_code') : ex.message; err.hidden = false; }
 });
 
+async function refreshSessions() {
+  try { ui.sessions = await C.sessions(); if (route === 'settings') render(); } catch (_) { ui.sessions = []; }
+}
+
 /** Défi à deux : liste rafraîchie au plus toutes les 20 secondes, sans bloquer le rendu. */
 async function refreshBuddies(fresh = false) {
   if (!C.isSignedIn()) { ui.buddies = []; return; }
@@ -637,6 +646,9 @@ async function refreshBuddies(fresh = false) {
     if (JSON.stringify(ui.buddies) !== before && (route === 'today' || route === 'settings')) render();
   } catch (_) { /* hors ligne : on garde la dernière liste */ }
 }
+
+// Session révoquée ou expirée : l'interface repasse en mode déconnecté
+document.addEventListener('cloud-signed-out', () => { ui.buddies = []; ui.sessions = null; ui.pushOn = false; render(); });
 
 // Minuteur : la bannière se met à jour sans redessiner la page
 document.addEventListener('timer-tick', () => {

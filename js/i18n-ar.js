@@ -146,5 +146,6 @@ export const AR = {
   'recovery.fresh_text': 'هذا رمز الاستعادة الجديد. القديم لم يعد يعمل. احفظه في مكان آمن: يُعرض مرة واحدة فقط.', 'recovery.saved_check': 'حفظته في مكان آمن', 'recovery.forgot_link': 'نسيت كلمة المرور؟', 'recovery.forgot_title': 'نسيت كلمة المرور',
   'recovery.forgot_text': 'أدخل بريد الحساب ورمز الاستعادة الذي حصلت عليه عند التسجيل. سيتم تسجيل الخروج من كل الأجهزة وستحصل على رمز جديد.', 'recovery.code': 'رمز الاستعادة', 'recovery.new_password': 'كلمة المرور الجديدة', 'recovery.reset': 'تغيير كلمة المرور',
   'recovery.err_form': 'تحقق من البريد والرمز (16 حرفًا) وكلمة المرور (8 على الأقل).', 'recovery.err_code': 'البريد أو رمز الاستعادة غير صحيح.', 'recovery.new_code': 'رمز استعادة جديد', 'recovery.new_confirm': 'توليد رمز استعادة جديد؟ سيتوقف القديم عن العمل.',
+  'devices.title': 'الأجهزة المتصلة', 'devices.this': 'هذا الجهاز', 'devices.last_used': 'آخر نشاط: {date}', 'devices.revoke': 'تسجيل الخروج', 'devices.revoked': 'تم فصل الجهاز', 'devices.hint': 'جهاز لا تعرفه؟ افصله ثم غيّر كلمة المرور.',
   'recovery.settings_hint': 'فقدت رمز الاستعادة؟ ولّد واحدًا جديدًا ما دمت مسجّل الدخول.',
 };

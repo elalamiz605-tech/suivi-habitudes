@@ -4,7 +4,7 @@ import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
-import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached } from './cloud.js';
+import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel } from './cloud.js';
 import { installState } from './pwa.js';
 import { permission as notifPermission, supported as notifSupported } from './reminders.js';
 import { listSnapshots } from './backup.js';
@@ -756,6 +756,10 @@ export function viewSettings(s, ui = {}) {
         <button class="btn ghost" data-action="cloud-logout">${t('cloud.sign_out')}</button>
       </div>
       <p class="muted">${st.cloud.lastAt ? t('settings.sync_last', { date: fmtDateTime(new Date(st.cloud.lastAt)) }) : t('settings.sync_never')}</p>
+      <details class="more" ${ui.sessions?.length > 1 ? 'open' : ''}><summary>${t('devices.title')}${ui.sessions ? ` (${ui.sessions.length})` : ''}</summary>
+        ${ui.sessions ? `<ul class="devices">${ui.sessions.map((x) => `<li class="${x.current ? 'current' : ''}"><span class="dev-ic">${icon(/iPhone|iPad|Android/.test(x.userAgent) ? 'phone' : 'keyboard')}</span><div><b>${esc(deviceLabel(x.userAgent))}${x.current ? ` <span class="tag">${t('devices.this')}</span>` : ''}</b><small>${t('devices.last_used', { date: fmtDateTime(new Date(x.lastUsedAt)) })}</small></div>${x.current ? '' : `<button class="btn sm" data-action="cloud-revoke" data-id="${x.id}">${t('devices.revoke')}</button>`}</li>`).join('')}</ul>` : `<p class="muted">${t('common.loading')}</p>`}
+        <p class="muted">${t('devices.hint')}</p>
+      </details>
       <details class="more"><summary>${t('cloud.danger')}</summary>
         <p class="muted">${t('recovery.settings_hint')}</p>
         <div class="btn-row"><button class="btn" data-action="cloud-recovery">${icon('key')}${t('recovery.new_code')}</button><button class="btn ghost" data-action="cloud-logout-all">${t('cloud.sign_out_all')}</button><button class="btn danger" data-action="cloud-delete">${icon('trash')}${t('cloud.delete')}</button></div>

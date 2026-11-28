@@ -1031,3 +1031,8 @@ addTranslations('en', {
   'recovery.err_code': 'Wrong e-mail or recovery code.', 'recovery.new_code': 'New recovery code', 'recovery.new_confirm': 'Generate a new recovery code? The old one will stop working.',
   'recovery.settings_hint': 'Lost your recovery code? Generate a new one while you are signed in.',
 });
+
+// ---------- Appareils connectés ----------
+addTranslations('fr', { 'devices.title': 'Appareils connectés', 'devices.this': 'cet appareil', 'devices.last_used': 'dernière activité : {date}', 'devices.revoke': 'Déconnecter', 'devices.revoked': 'Appareil déconnecté', 'devices.hint': 'Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.' });
+addTranslations('es', { 'devices.title': 'Dispositivos conectados', 'devices.this': 'este dispositivo', 'devices.last_used': 'última actividad: {date}', 'devices.revoke': 'Cerrar sesión', 'devices.revoked': 'Dispositivo desconectado', 'devices.hint': '¿Un dispositivo que no reconoces? Desconéctalo y cambia tu contraseña.' });
+addTranslations('en', { 'devices.title': 'Signed-in devices', 'devices.this': 'this device', 'devices.last_used': 'last active: {date}', 'devices.revoke': 'Sign out', 'devices.revoked': 'Device signed out', 'devices.hint': 'A device you do not recognise? Sign it out, then change your password.' });

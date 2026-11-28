@@ -26,6 +26,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
     try { data = r.status === 204 ? null : await r.json(); } catch (_) { /* pas de JSON */ }
     if (r.status === 401 && auth && c.token && !path.startsWith('/auth/login')) {
       c.token = ''; save(); // session expirée ou révoquée
+      document.dispatchEvent(new CustomEvent('cloud-signed-out'));
       throw new Error(t('cloud.signed_out'));
     }
     if (!r.ok) {
@@ -64,6 +65,17 @@ export async function resetPassword(email, code, password) {
   save();
   await afterSignIn();
   return res.recoveryCode || '';
+}
+
+/** Appareils connectés (sessions) et déconnexion d'un seul appareil. */
+export const sessions = async () => (await api('/me/sessions')).sessions;
+export const revokeSession = (id) => api(`/me/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Libellé lisible d'un user-agent : navigateur · système. */
+export function deviceLabel(ua = '') {
+  const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [br, os].filter(Boolean).join(' · ') || '?';
 }
 
 /** Nouveau code de secours (l'ancien ne marche plus). */

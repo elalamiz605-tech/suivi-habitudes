@@ -1183,3 +1183,12 @@ input.mono { font-family: var(--mono); letter-spacing: 0.06em; text-transform: u
   [dir="rtl"] .habit-item .hi-tools { margin-right: auto; }
   [dir="rtl"] .toasts { left: 12px; right: 12px; }
 }
+
+/* ---------- Appareils connectés ---------- */
+.devices { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.devices li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.devices li.current { border-color: var(--text-3); }
+.devices .dev-ic .ic { width: 16px; height: 16px; color: var(--text-3); }
+.devices li > div { flex: 1; min-width: 0; }
+.devices b { display: block; font-weight: 500; font-size: 13px; }
+.devices small { color: var(--text-3); font-size: 12px; }
