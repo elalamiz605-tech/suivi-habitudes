@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-BkytW/SEIObi97wK+CGyLkt6LiseZ3lsg3h7sD7Z54E=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-UB+zyocB0W3qwgbp5Lxn3fJXwQ4fc10DoLOtbGOqjao=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-wAAjHY3fJsh1kbKUdhG3Q6juO12/OgLd/cCQWwzMazo=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-UB+zyocB0W3qwgbp5Lxn3fJXwQ4fc10DoLOtbGOqjao=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Momentum tracks your habits and tasks, day after day. No account: your data stays in your browser.">
 <meta name="theme-color" content="#07080c">
@@ -217,7 +217,7 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
   <section id="hero" data-stage="0" data-focus="0">
     <div class="col">
       <h1 class="rise in">A year is built <em>one day at a time.</em></h1>
-      <p class="lead rise in d1">A good resolution lasts three weeks, then fades because you can't see what you've already built. Momentum makes your progress visible: every block behind this text is a day, <b>the higher it rises, the more you kept up.</b></p>
+      <p class="lead rise in d1">A good resolution lasts three weeks, then fades because you can't see what you've already built. Momentum makes your progress visible: every particle behind this text is a day, <b>the brighter it glows, the more you kept up.</b></p>
       <div class="actions rise in d2">
         <a class="btn primary" href="#aujourdhui">Check off my day <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         <a class="btn" href="app.html">Open the app</a>
@@ -247,7 +247,7 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
   <section id="serie" data-stage="1" data-focus="0">
     <div class="col">
       <h2 class="rise">A streak <em>is something you can see.</em></h2>
-      <p class="lead rise d1">The year coils into a spiral: each turn is a little over four weeks. Momentum counts the days you kept and never breaks your streak on days when nothing was planned.</p>
+      <p class="lead rise d1">The days line up into one river: every particle flowing together is a day you kept in a row. Momentum counts the days you kept and never breaks your streak on days when nothing was planned.</p>
       <div class="stats rise d2">
         <div><b>15<span>d</span></b><small>current streak</small></div>
         <div><b>47<span>d</span></b><small>best record</small></div>
@@ -365,9 +365,9 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let year = null;
 
-  /* ---------- Scène 3D ---------- */
-  import('./js/year.js').then(({ createYear }) => {
-    year = createYear($('scene'), { motion });
+  /* ---------- Fond : flux de particules (chaque particule est un jour) ---------- */
+  import('./js/flux.js').then(({ createFlux }) => {
+    year = createFlux($('scene'), { motion });
     $('days').textContent = year.days;
     $('kept').textContent = year.kept;
     onScroll();
@@ -420,7 +420,7 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
     const n = done.size;
     $('score').textContent = `${n}/3`;
     $('fill').style.width = `${(n / 3) * 100}%`;
-    $('msg').textContent = n === 0 ? 'Click a circle to check off a habit.' : n < 3 ? `The block is rising. ${3 - n} habit${3 - n > 1 ? 's' : ''} to go.` : "Day complete: today's block is at the top.";
+    $('msg').textContent = n === 0 ? 'Click a circle to check off a habit.' : n < 3 ? `Today's particles are lighting up. ${3 - n} habit${3 - n > 1 ? 's' : ''} to go.` : 'Day complete: today burns at full brightness.';
     const after = $('after');
     after.classList.toggle('complete', n === 3);
     if (n === 3 && !after.querySelector('a')) after.insertAdjacentHTML('beforeend', `<a class="btn primary" href="${APP}">Continue in the app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`);

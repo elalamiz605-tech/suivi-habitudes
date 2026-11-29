@@ -21,7 +21,7 @@ const c = document.getElementById('c'), g = c.getContext('2d'); let W, H, dpr;
 const DAYS = 371; const seed = 7; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const data = Array.from({ length: DAYS }, (_, i) => { const base = Math.min(3, Math.floor(i / 120) + 1); return rnd() < 0.82 ? Math.min(3, Math.max(0, Math.round(base + (rnd() - 0.5) * 2))) : 0; });
 const COL = ['#1b1e26', '#5a4fd6', '#b86bd0', '#ff7a59'];
-function size() { dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function size() { dpr = Math.min(innerWidth < 760 ? 1 : 1.5, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
 addEventListener('resize', size); size();
 const bg = () => { g.fillStyle = '#090a0c'; g.fillRect(0, 0, W, H); };
 
@@ -58,7 +58,7 @@ const DEMOS = {
     g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.stroke();
     const kept = data.slice(0, Math.min(lit, DAYS)).filter(Boolean).length; g.fillStyle = '#eceef1'; g.font = '600 54px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(kept, cx, cy + 14); g.fillStyle = '#a4aab4'; g.font = '400 15px Inter, system-ui, sans-serif'; g.fillText('days kept', cx, cy + 40);
   } },
-  flux: { name: '6 · Flux de particules', desc: '3 000 particules suivent un champ de forces invisible, comme des jours qui s’écoulent. Les jours tenus brillent, les séries laissent des traînées. Réagit à la souris. Style Stripe / Linear.', init() { this.P = Array.from({ length: 3000 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: data[i % DAYS], l: Math.random() * 200 })); this.first = true; }, draw(t) {
+  flux: { name: '6 · Flux de particules', desc: '3 000 particules suivent un champ de forces invisible, comme des jours qui s’écoulent. Les jours tenus brillent, les séries laissent des traînées. Réagit à la souris. Style Stripe / Linear.', init() { this.P = Array.from({ length: Math.round(Math.min(3000, (W * H) / 380)) }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: data[i % DAYS], l: Math.random() * 200 })); this.first = true; }, draw(t) {
     if (!this.P) this.init(); g.fillStyle = this.first ? '#090a0c' : 'rgba(9,10,12,.08)'; g.fillRect(0, 0, W, H); this.first = false;
     g.globalCompositeOperation = 'lighter';
     for (const p of this.P) { const a = Math.sin(p.x * 0.004 + t * 0.0003) * 1.6 + Math.cos(p.y * 0.005 - t * 0.0002) * 1.6 + Math.sin((p.x + p.y) * 0.002) ; const sp = 0.6 + p.v * 0.35; p.x += Math.cos(a) * sp; p.y += Math.sin(a) * sp; p.l--; const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy; if (d2 < 22000) { p.x += dx * 0.02; p.y += dy * 0.02; }
@@ -107,5 +107,5 @@ const nav = document.getElementById('nav'), tag = document.getElementById('tag')
 for (const k in DEMOS) { const b = document.createElement('button'); b.textContent = DEMOS[k].name; b.onclick = () => { cur = k; location.hash = k; if (DEMOS[k].init) DEMOS[k].init(); paintNav(); }; b.dataset.k = k; nav.appendChild(b); }
 function paintNav() { nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur)); tag.innerHTML = `<b>${DEMOS[cur].name}</b>${DEMOS[cur].desc}`; }
 paintNav();
-let t0 = performance.now(); (function loop(now) { DEMOS[cur].draw(now - t0 + 20000); requestAnimationFrame(loop); })(t0);
+let t0 = performance.now(); let frames = 0; window.__fps = 0; let lastF = t0; (function loop(now) { if (!document.hidden) DEMOS[cur].draw(now - t0 + 20000); frames++; if (now - lastF > 1000) { window.__fps = frames; frames = 0; lastF = now; } requestAnimationFrame(loop); })(t0);
 </script></body></html>
