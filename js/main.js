@@ -62,8 +62,12 @@ darkQuery.addEventListener('change', () => { if (st().settings.theme === 'auto')
 
 function startScene() {
   if (scene) return;
-  import('./scene.js')
-    .then(({ createScene }) => {
+  // Fond : vagues par défaut ; « organic » (formes organiques) via ?bg=organic ou le réglage mémorisé.
+  const q = new URLSearchParams(location.search).get('bg');
+  if (q) { try { localStorage.setItem('momentum:bg', q); } catch (_) {} }
+  let bg = q; if (!bg) { try { bg = localStorage.getItem('momentum:bg'); } catch (_) {} }
+  (bg === 'organic' ? import('./organic.js').then((m) => m.createOrganic) : import('./scene.js').then((m) => m.createScene))
+    .then((createScene) => {
       scene = createScene(document.getElementById('bg3d'), { motion: st().settings.motion && !prefersReducedMotion(), theme: resolvedTheme() });
       scene.setRoute(route);
       scene.setMood(mood);
