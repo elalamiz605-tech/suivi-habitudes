@@ -41,3 +41,49 @@ Sans compte, rien ne quitte votre téléphone. Pas de pub, pas de traceurs.
 
 ## 4. Mises à jour
 Chaque mise à jour du site est automatique dans l'app Android (c'est le site qui est affiché). Le fichier `.aab` ne se renvoie que si l'icône, le nom ou les permissions changent.
+
+## 5. Fiche en anglais (store principal, monde)
+
+**Name**: Momentum – Habits & Tasks
+
+**Short description** (80): Habits, tasks and routines. Never miss twice. Your data stays yours.
+
+**Full description**:
+Momentum helps you keep your habits and organise your tasks, without ever missing twice in a row.
+
+• Habits: check-off, numeric (8 glasses of water) or quit habits. Five frequencies, reminders, timer, daily note and mood.
+• Never twice: after a miss, a mini version gets you back on track tomorrow. Every check-in is a vote for who you are becoming.
+• Routines: chain your morning or evening habits step by step.
+• Ready-made programs: gentle start, 30 days without sugar, Ramadan routine, exam prep, 8-week fitness, digital detox…
+• Stake challenges: put something on the line for 14, 21 or 30 days. Keep it, get it back.
+• Tasks: Kanban board, priorities, due dates, projects, subtasks.
+• Statistics, streaks, badges, and your year in 3D to share. A Sunday story of your week.
+• Sunday review: what worked, what got stuck, one thing to change in one tap.
+• Import from Streaks, Loop, Habitica or any CSV.
+• Optional account: end-to-end encrypted sync, reminders with the app closed, buddy challenge, two-factor auth. Invite 5 friends, get a month of Pro.
+• Offline, 4 languages (English, español, français, العربية), dark or light theme, one-hand mode.
+
+Without an account, nothing leaves your phone. No ads, no trackers.
+
+## 6. Ficha en español (España y Latinoamérica)
+
+**Nombre**: Momentum – Hábitos y tareas
+
+**Descripción corta** (80): Hábitos, tareas y rutinas. Nunca falles dos veces. Tus datos son tuyos.
+
+**Descripción completa**:
+Momentum te ayuda a mantener tus hábitos y organizar tus tareas sin fallar nunca dos veces seguidas.
+
+• Hábitos: de marcar, numéricos (8 vasos de agua) o para dejar. Cinco frecuencias, recordatorios, temporizador, nota y ánimo del día.
+• Nunca dos veces: tras un fallo, una versión «mini» te devuelve al camino mañana. Cada marca es un voto por quien te estás convirtiendo.
+• Rutinas: encadena tus hábitos de la mañana o de la noche paso a paso.
+• Programas listos: inicio suave, 30 días sin azúcar, rutina de Ramadán, preparación de exámenes, 8 semanas en forma, desintoxicación digital…
+• Retos con apuesta: pon algo en juego 14, 21 o 30 días. Cumple y lo recuperas.
+• Tareas: tablero Kanban, prioridades, fechas, proyectos, subtareas.
+• Estadísticas, rachas, insignias y tu año en 3D para compartir. Una story de tu semana cada domingo.
+• Balance del domingo: qué funcionó, qué se atascó y una cosa que cambiar en un toque.
+• Importa desde Streaks, Loop, Habitica o cualquier CSV.
+• Cuenta opcional: sincronización cifrada de extremo a extremo, recordatorios con la app cerrada, reto entre amigos, doble autenticación. Invita a 5 amigos y llévate un mes de Pro.
+• Sin conexión, 4 idiomas (español, English, français, العربية), tema oscuro o claro, modo una mano.
+
+Sin cuenta, nada sale de tu teléfono. Sin anuncios, sin rastreadores.

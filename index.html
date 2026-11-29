@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-BkytW/SEIObi97wK+CGyLkt6LiseZ3lsg3h7sD7Z54E=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-7vBXJ2vqYGFx6OvO8cI27hcb6in0ArRDC0/x0ACdbhI=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-BkytW/SEIObi97wK+CGyLkt6LiseZ3lsg3h7sD7Z54E=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-UB+zyocB0W3qwgbp5Lxn3fJXwQ4fc10DoLOtbGOqjao=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Momentum tracks your habits and tasks, day after day. No account: your data stays in your browser.">
 <meta name="theme-color" content="#07080c">
@@ -134,6 +134,25 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
 #nouveautes .head { max-width: 760px; margin: 0 auto; text-align: center; }
 .maker { margin: 36px 0 0; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 22px; }
 .maker b { color: var(--ink); font-weight: 600; }
+.maker { display: flex; gap: 16px; align-items: flex-start; } .maker p { margin: 0; } .maker a { color: var(--coral); }
+.avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.pills span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.03); }
+.phones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; max-width: 1180px; margin: 36px auto 0; }
+.phones figure { margin: 0; min-width: 0; }
+.phones img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 20px 50px -20px rgba(0,0,0,.8); display: block; }
+.phones figcaption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+#telephone .head, #pro .head { max-width: 760px; margin: 0 auto; text-align: center; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 960px; margin: 36px auto 0; }
+.plan { position: relative; display: grid; align-content: start; gap: 6px; padding: 24px 22px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.plan.best { border-color: rgba(255,122,89,.45); background: linear-gradient(160deg, rgba(123,108,255,.16), rgba(14,15,22,.74) 60%); }
+.plan small { position: absolute; top: -11px; left: 18px; background: var(--grad); color: #fff; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.plan > b { font-size: 34px; letter-spacing: -.02em; line-height: 1; } .plan b i { font-style: normal; font-size: 15px; color: var(--muted); font-weight: 500; }
+.plan > span { color: var(--muted); font-size: 14px; } .plan ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: 14.5px; }
+.plan li::before { content: '✓ '; color: var(--coral); } .plan b.life { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 26px; }
+#pro .caption a { color: var(--coral); }
+@media (max-width: 900px) { .phones { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plans { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .points { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .points li { display: grid; grid-template-columns: 36px 1fr; gap: 6px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .points .n { grid-row: span 2; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 600 12px var(--mono); background: rgba(123,108,255,.14); color: #b3aaff; }
@@ -203,6 +222,7 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
         <a class="btn primary" href="#aujourdhui">Check off my day <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         <a class="btn" href="app.html">Open the app</a>
       </div>
+      <p class="pills rise in d2"><span>No ads</span><span>No account needed</span><span>Encrypted end to end</span><span>Offline</span><span>4 languages</span></p>
       <div class="legend rise in d3">
         <div class="scale" aria-hidden="true"></div>
         <div class="ticks"><span>0 habits</span><span>1</span><span>2</span><span>3 habits</span></div>
@@ -272,6 +292,21 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
     <p class="caption" id="caption">Your day on one screen: planned habits, what's left to do and urgent tasks.</p>
   </section>
 
+  <section id="telephone" data-stage="2" data-focus="0" data-dim="1">
+    <div class="head">
+      <h2 class="rise">On your phone, <em>installed in one tap.</em></h2>
+      <p class="lead rise d1">Real screens, not mock-ups. Add Momentum to your home screen from the browser: it opens full screen, works offline and sends reminders.</p>
+    </div>
+    <div class="phones rise d2">
+      <figure><img src="assets/vitrine/phone-today.jpg" alt="Today screen on a phone" width="585" height="996" loading="lazy"><figcaption>Today</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-year.jpg" alt="My year in 3D on a phone" width="585" height="996" loading="lazy"><figcaption>My year</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-programs.jpg" alt="Programs screen on a phone" width="585" height="996" loading="lazy"><figcaption>Programs</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-detail.jpg" alt="Habit detail with calendar and trend" width="585" height="996" loading="lazy"><figcaption>Habit detail</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-review.jpg" alt="Sunday review on a phone" width="585" height="996" loading="lazy"><figcaption>Sunday review</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-ar.jpg" alt="Today screen in Arabic, right to left" width="585" height="996" loading="lazy"><figcaption>Arabic, right to left</figcaption></figure>
+    </div>
+  </section>
+
   <section id="nouveautes" data-stage="2" data-focus="0" data-dim="1">
     <div class="head">
       <h2 class="rise">What the others <em>don't have.</em></h2>
@@ -283,13 +318,27 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
       <li class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><b>Never twice</b><span>Missing a day is fine. The next day, a mini version gets you back on track. Every check-in is a vote for who you are becoming.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><b>Installable, offline</b><span>A home-screen icon, full screen, and everything works without a network.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b>Reminders</b><span>Up to three reminders per habit and an evening recap if some are left.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><b>Pause and vacation</b><span>Skip a day, pause a habit or go on vacation: your streaks are protected.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><b>Stake challenges</b><span>Put 5, 10 or 20 € on a habit for 14, 21 or 30 days. Keep it and get it back. Miss twice in a row and it's gone. One joker.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><b>Your data stays with you</b><span>No account. Export, transfer code between devices, automatic backups, optional GitHub sync.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg><b>Mood and timer</b><span>A note and a mood per day; a timer that adds the minutes to the habit by itself.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg><b>Bring your history</b><span>Import from Streaks, Loop, Habitica or any CSV: your streaks come with you. Share your week as a story every Sunday.</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><b>Routines and programs</b><span>Chain your morning or evening habits step by step. Ready-made programs: 30 days without sugar, Ramadan, exams, 8-week fitness…</span></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><b>Optional account, encrypted end to end</b><span>Sync across devices, push reminders with the app closed, buddy challenge. Your data is encrypted on the device; two-factor authentication available.</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><b>Light or dark, in 4 languages</b><span>Light, dark or automatic theme. English, español, français, العربية (right to left). Backup and transfer between devices.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><b>Light or dark, in 4 languages</b><span>Light, dark or automatic theme. English, español, français, العربية (right to left). One-hand mode, voice notes, pause and vacation.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><b>Invite friends</b><span>Every friend who signs up with your code gets 7 days of Pro. Five friends and you get a month.</span></li>
     </ul>
+  </section>
+
+  <section id="pro" data-stage="2" data-focus="0" data-dim="1">
+    <div class="head">
+      <h2 class="rise">Free forever. <em>Pro for those who want more.</em></h2>
+      <p class="lead rise d1">Habits, tasks, routines, the 3D year and the Sunday review stay free, with no ads. Pro adds the things that need a server or an AI, and keeps the project alive.</p>
+    </div>
+    <div class="plans rise d2">
+      <div class="plan"><b>0 €</b><span>Free</span><ul><li>Habits, tasks, routines</li><li>3D year and story</li><li>Sunday review</li><li>Free programs, import</li><li>Offline, 4 languages</li></ul></div>
+      <div class="plan best"><small>Most popular</small><b>29 €<i>/year</i></b><span>Pro · 2.42 € a month</span><ul><li>Everything free, plus:</li><li>Stake challenges</li><li>Encrypted sync across devices</li><li>AI coach for the review</li><li>All programs included</li><li>Groups and proactive coach (coming)</li></ul></div>
+      <div class="plan"><b>4.99 €<i>/month</i></b><span>Pro · no commitment</span><ul><li>Same as yearly</li><li>Cancel any time</li></ul><b class="life">24 €<i> once</i></b><span>Pro for life</span></div>
+    </div>
+    <p class="caption rise d3">7-day free trial inside the app, no card needed. Open <a href="app.html#/settings">Settings → Momentum Pro</a>.</p>
   </section>
 
   <section id="fin" data-stage="0" data-focus="0">
@@ -299,7 +348,7 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
       <a class="btn primary" href="app.html">Open Momentum <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn" href="https://github.com/elalamiz605-tech/suivi-habitudes">View the source code</a>
     </div>
-    <p class="maker rise d3">Designed and coded solo by <b>Ziad El Alami</b>, full-stack developer in Madrid: vanilla JavaScript, Three.js and hand-written shaders, no framework and no build step. The code is open.</p>
+    <div class="maker rise d3"><div class="avatar" aria-hidden="true">Z</div><p>Designed and coded solo by <b>Ziad El Alami</b>, full-stack developer and student in Spain: vanilla JavaScript, Three.js and hand-written shaders, no framework and no build step. The code is open, the privacy policy is public, and every piece of feedback gets a reply: <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p></div>
   </section>
 </main>
 
