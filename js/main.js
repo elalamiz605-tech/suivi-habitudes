@@ -354,7 +354,7 @@ const actions = {
   },
   'program-unlock'(el) {
     const p = P.programById(el.dataset.id);
-    if (p) F.openUnlockModal({ ...p, contact: P.BUY_CONTACT, unlock: (code) => P.unlockWithCode(p, code).then((ok) => { if (ok) render(); return ok; }) });
+    if (p) F.openUnlockModal({ ...p, contact: P.buyContact(p), unlock: (code) => P.unlockWithCode(p, code).then((ok) => { if (ok) render(); return ok; }) });
   },
   'new-routine': () => F.openRoutineModal(),
   'edit-routine': (el) => F.openRoutineModal(S.findRoutine(el.dataset.id)),

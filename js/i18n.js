@@ -1072,7 +1072,8 @@ addTranslations('en', {
 addTranslations('fr', {
   'prg.title': 'Programmes', 'prg.lead': 'Des packs prêts à l’emploi : habitudes, routines et bilan de fin, ajoutés en un clic.', 'prg.free_section': 'Gratuits', 'prg.paid_section': 'Programmes complets', 'prg.paid_hint': 'achat unique, débloqué par un code',
   'prg.free': 'Gratuit', 'prg.days': '{n} jours', 'prg.routines_one': '{n} routine', 'prg.routines_other': '{n} routines', 'prg.habits_one': '{n} habitude', 'prg.habits_other': '{n} habitudes', 'prg.add': 'Ajouter', 'prg.add_again': 'Ajouter à nouveau', 'prg.added_on': 'ajouté le {date}', 'prg.unlock': 'Débloquer',
-  'prg.unlock_text': 'Programme complet, {price} € une fois. Entrez votre code pour le débloquer sur cet appareil.', 'prg.how_to_buy': 'Pour obtenir un code :', 'prg.contact': 'contacter l’auteur', 'prg.code': 'Code de déblocage', 'prg.bad_code': 'Code invalide.',
+  'prg.unlock_text': 'Programme complet, {price} € une fois. Entrez votre code pour le débloquer sur cet appareil.', 'prg.how_to_buy': 'Pour obtenir un code :', 'prg.contact': 'écrire à l’auteur',
+  'prg.mail_body': 'Bonjour Ziad,\n\nJe souhaite obtenir le code du programme « {name} » ({price} €).\nComment puis-je régler ?\n\nMerci', 'prg.code': 'Code de déblocage', 'prg.bad_code': 'Code invalide.',
   'prg.unlocked': '« {name} » débloqué', 'prg.added': 'Programme « {name} » ajouté : habitudes et routines sont prêtes.', 'prg.review_task': 'Bilan du programme « {name} »', 'prg.review_notes': 'Fin des {days} jours : qu’est-ce qui a tenu ? Que garder ?',
   'prg.r_morning': 'Matin', 'prg.r_evening': 'Soir', 'prg.r_suhoor': 'Suhoor', 'prg.r_iftar': 'Iftar', 'prg.r_study': 'Session de révision', 'prg.r_session': 'Séance', 'prg.r_build': 'Session projet',
   'prg.start.name': 'Démarrage en douceur', 'prg.start.desc': 'Trois habitudes simples pour prendre le rythme sans se brusquer : boire, marcher, dormir.',
@@ -1089,7 +1090,8 @@ addTranslations('fr', {
 addTranslations('es', {
   'prg.title': 'Programas', 'prg.lead': 'Packs listos para usar: hábitos, rutinas y balance final, añadidos con un clic.', 'prg.free_section': 'Gratuitos', 'prg.paid_section': 'Programas completos', 'prg.paid_hint': 'pago único, desbloqueado con un código',
   'prg.free': 'Gratis', 'prg.days': '{n} días', 'prg.routines_one': '{n} rutina', 'prg.routines_other': '{n} rutinas', 'prg.habits_one': '{n} hábito', 'prg.habits_other': '{n} hábitos', 'prg.add': 'Añadir', 'prg.add_again': 'Añadir de nuevo', 'prg.added_on': 'añadido el {date}', 'prg.unlock': 'Desbloquear',
-  'prg.unlock_text': 'Programa completo, {price} € una sola vez. Introduce tu código para desbloquearlo en este dispositivo.', 'prg.how_to_buy': 'Para conseguir un código:', 'prg.contact': 'contactar con el autor', 'prg.code': 'Código de desbloqueo', 'prg.bad_code': 'Código no válido.',
+  'prg.unlock_text': 'Programa completo, {price} € una sola vez. Introduce tu código para desbloquearlo en este dispositivo.', 'prg.how_to_buy': 'Para conseguir un código:', 'prg.contact': 'escribir al autor',
+  'prg.mail_body': 'Hola Ziad,\n\nQuiero obtener el código del programa «{name}» ({price} €).\n¿Cómo puedo pagar?\n\nGracias', 'prg.code': 'Código de desbloqueo', 'prg.bad_code': 'Código no válido.',
   'prg.unlocked': '«{name}» desbloqueado', 'prg.added': 'Programa «{name}» añadido: hábitos y rutinas listos.', 'prg.review_task': 'Balance del programa «{name}»', 'prg.review_notes': 'Fin de los {days} días: ¿qué se ha mantenido? ¿Qué conservar?',
   'prg.r_morning': 'Mañana', 'prg.r_evening': 'Noche', 'prg.r_suhoor': 'Suhoor', 'prg.r_iftar': 'Iftar', 'prg.r_study': 'Sesión de estudio', 'prg.r_session': 'Entrenamiento', 'prg.r_build': 'Sesión de proyecto',
   'prg.start.name': 'Arranque suave', 'prg.start.desc': 'Tres hábitos sencillos para coger ritmo sin forzar: beber, caminar, dormir.',
@@ -1106,7 +1108,8 @@ addTranslations('es', {
 addTranslations('en', {
   'prg.title': 'Programs', 'prg.lead': 'Ready-made packs: habits, routines and an end-of-program review, added in one click.', 'prg.free_section': 'Free', 'prg.paid_section': 'Full programs', 'prg.paid_hint': 'one-time purchase, unlocked with a code',
   'prg.free': 'Free', 'prg.days': '{n} days', 'prg.routines_one': '{n} routine', 'prg.routines_other': '{n} routines', 'prg.habits_one': '{n} habit', 'prg.habits_other': '{n} habits', 'prg.add': 'Add', 'prg.add_again': 'Add again', 'prg.added_on': 'added on {date}', 'prg.unlock': 'Unlock',
-  'prg.unlock_text': 'Full program, €{price} once. Enter your code to unlock it on this device.', 'prg.how_to_buy': 'To get a code:', 'prg.contact': 'contact the author', 'prg.code': 'Unlock code', 'prg.bad_code': 'Invalid code.',
+  'prg.unlock_text': 'Full program, €{price} once. Enter your code to unlock it on this device.', 'prg.how_to_buy': 'To get a code:', 'prg.contact': 'e-mail the author',
+  'prg.mail_body': 'Hi Ziad,\n\nI would like the code for the “{name}” program (€{price}).\nHow can I pay?\n\nThanks', 'prg.code': 'Unlock code', 'prg.bad_code': 'Invalid code.',
   'prg.unlocked': '“{name}” unlocked', 'prg.added': 'Program “{name}” added: habits and routines are ready.', 'prg.review_task': 'Review of the “{name}” program', 'prg.review_notes': 'End of the {days} days: what stuck? What to keep?',
   'prg.r_morning': 'Morning', 'prg.r_evening': 'Evening', 'prg.r_suhoor': 'Suhoor', 'prg.r_iftar': 'Iftar', 'prg.r_study': 'Study session', 'prg.r_session': 'Workout', 'prg.r_build': 'Project session',
   'prg.start.name': 'Gentle start', 'prg.start.desc': 'Three simple habits to find your rhythm without forcing it: drink, walk, sleep.',

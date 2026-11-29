@@ -609,7 +609,7 @@ export function openUnlockModal(p) {
     ${head(`${p.icon} ${esc(t(`prg.${p.id}.name`))}`)}
     <div class="modal-body">
       <p class="muted">${t('prg.unlock_text', { price: p.price })}</p>
-      <p class="muted">${t('prg.how_to_buy')} <a class="link" href="${p.contact}" target="_blank" rel="noopener">${t('prg.contact')}${icon('external')}</a></p>
+      <p class="muted">${t('prg.how_to_buy')} <a class="link" href="${p.contact}">${t('prg.contact')}${icon('external')}</a></p>
       <label class="field"><span>${t('prg.code')}</span><input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXX-XXXX-XXXX" class="mono" required autofocus></label>
       <p class="form-error" data-error hidden></p>
     </div>

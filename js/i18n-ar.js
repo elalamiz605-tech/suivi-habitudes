@@ -156,7 +156,7 @@ export const AR = {
   'twofa.disable_text': 'أكّد كلمة المرور والرمز الحالي للتعطيل.', 'cloud.err_locked': 'محاولات كثيرة جدًا. أعد المحاولة بعد {min} دقيقة.',
   'prg.title': 'البرامج', 'prg.lead': 'حزم جاهزة: عادات وروتينات وحصيلة ختامية، تُضاف بنقرة واحدة.', 'prg.free_section': 'مجانية', 'prg.paid_section': 'برامج كاملة', 'prg.paid_hint': 'شراء لمرة واحدة، يُفتح برمز',
   'prg.free': 'مجاني', 'prg.days': '{n} يومًا', 'prg.routines_one': 'روتين واحد', 'prg.routines_other': '{n} روتينات', 'prg.habits_one': 'عادة واحدة', 'prg.habits_other': '{n} عادات', 'prg.add': 'إضافة', 'prg.add_again': 'إضافة مجددًا', 'prg.added_on': 'أُضيف في {date}', 'prg.unlock': 'فتح',
-  'prg.unlock_text': 'برنامج كامل، {price} € مرة واحدة. أدخل رمزك لفتحه على هذا الجهاز.', 'prg.how_to_buy': 'للحصول على رمز:', 'prg.contact': 'تواصل مع المطوّر', 'prg.code': 'رمز الفتح', 'prg.bad_code': 'رمز غير صالح.',
+  'prg.unlock_text': 'برنامج كامل، {price} € مرة واحدة. أدخل رمزك لفتحه على هذا الجهاز.', 'prg.how_to_buy': 'للحصول على رمز:', 'prg.contact': 'مراسلة المطوّر', 'prg.mail_body': 'مرحبًا زياد،\n\nأرغب في الحصول على رمز برنامج «{name}» ({price} €).\nكيف يمكنني الدفع؟\n\nشكرًا', 'prg.code': 'رمز الفتح', 'prg.bad_code': 'رمز غير صالح.',
   'prg.unlocked': 'تم فتح «{name}»', 'prg.added': 'أُضيف برنامج «{name}»: العادات والروتينات جاهزة.', 'prg.review_task': 'حصيلة برنامج «{name}»', 'prg.review_notes': 'نهاية الـ {days} يومًا: ما الذي صمد؟ ما الذي نحتفظ به؟',
   'prg.r_morning': 'الصباح', 'prg.r_evening': 'المساء', 'prg.r_suhoor': 'السحور', 'prg.r_iftar': 'الإفطار', 'prg.r_study': 'جلسة مراجعة', 'prg.r_session': 'حصة تمرين', 'prg.r_build': 'جلسة مشروع',
   'prg.start.name': 'بداية هادئة', 'prg.start.desc': 'ثلاث عادات بسيطة لإيجاد الإيقاع دون إجهاد: الشرب، المشي، النوم.',

@@ -7,8 +7,9 @@ import { linksFor } from './affiliate.js';
 import { dateKey, today, addDays } from './utils.js';
 import { t } from './i18n.js';
 
-/** Où obtenir un code : lien de contact de l'auteur (WhatsApp, e-mail, formulaire…). */
-export const BUY_CONTACT = 'https://github.com/elalamiz605-tech';
+/** Où obtenir un code : e-mail pré-rempli à l'auteur (objet = nom du programme). */
+export const CONTACT_EMAIL = 'elalamiz605@gmail.com';
+export const buyContact = (p) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Momentum · ${t(`prg.${p.id}.name`)} (${p.price} €)`)}&body=${encodeURIComponent(t('prg.mail_body', { name: t(`prg.${p.id}.name`), price: p.price }))}`;
 
 const T = (k, o = {}) => ({ tpl: k, ...o }); // habitude issue d'un modèle, avec surcharges
 const H = (k, o) => ({ key: k, ...o }); // habitude propre au programme (nom traduit : prg.<id>.<k>)
