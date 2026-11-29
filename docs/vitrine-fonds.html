@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Momentum · fonds de la page d'accueil</title>
+<style>
+body{margin:0;background:#090a0c;color:#eceef1;font-family:Inter,system-ui,sans-serif}
+header{padding:24px 28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #1e2228}
+header b{font-size:18px}header .muted{color:#a4aab4;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{background:#121419;color:#eceef1;border:1px solid #2b3037;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}nav button.on{border-color:#ff5b3a;background:rgba(255,91,58,.14)}
+.stage{position:relative;height:calc(100vh - 90px);min-height:520px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.copy{position:absolute;left:max(4vw,18px);top:50%;transform:translateY(-50%);max-width:560px;pointer-events:none}
+.copy h1{font-size:clamp(40px,6vw,76px);line-height:1;margin:0 0 18px;letter-spacing:-.03em}.copy h1 em{font-style:normal;background:linear-gradient(90deg,#7b6cff,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent}
+.copy p{color:#a4aab4;font-size:18px;max-width:46ch;margin:0}
+.tag{position:absolute;right:20px;bottom:18px;background:rgba(9,10,12,.7);border:1px solid #2b3037;border-radius:10px;padding:10px 14px;font-size:13px;color:#a4aab4;max-width:380px}
+.tag b{color:#eceef1;display:block;margin-bottom:3px}
+</style></head><body>
+<header><b>5 idées de fond pour la page d'accueil</b><span class="muted">Chaque fond représente l'année d'habitudes autrement. Cliquez pour comparer.</span>
+<nav id="nav"></nav></header>
+<div class="stage"><canvas id="c"></canvas><div class="copy"><h1>A year is built <em>one day at a time.</em></h1><p>A good resolution lasts three weeks, then fades because you can't see what you've already built. Momentum makes your progress visible.</p></div><div class="tag" id="tag"></div></div>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'); let W, H, dpr;
+const DAYS = 371; const seed = 7; let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const data = Array.from({ length: DAYS }, (_, i) => { const base = Math.min(3, Math.floor(i / 120) + 1); return rnd() < 0.82 ? Math.min(3, Math.max(0, Math.round(base + (rnd() - 0.5) * 2))) : 0; });
+const COL = ['#1b1e26', '#5a4fd6', '#b86bd0', '#ff7a59'];
+function size() { dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', size); size();
+const bg = () => { g.fillStyle = '#090a0c'; g.fillRect(0, 0, W, H); };
+
+const DEMOS = {
+  constellation: { name: '1 · Constellation', desc: 'Chaque jour est une étoile. Les jours tenus d’affilée se relient en chaînes lumineuses : une série devient une constellation. Calme, premium, léger.', draw(t) {
+    bg(); const cx = W * 0.62, cy = H * 0.5; const pts = [];
+    for (let i = 0; i < DAYS; i++) { const a = i * 0.21 + t * 0.00004; const r = 60 + i * 0.95 + Math.sin(i * 0.3 + t * 0.0006) * 10; pts.push({ x: cx + Math.cos(a) * r * 1.25, y: cy + Math.sin(a) * r * 0.75, v: data[i] }); }
+    g.lineWidth = 1;
+    for (let i = 1; i < DAYS; i++) { if (pts[i].v && pts[i - 1].v) { g.strokeStyle = `rgba(123,108,255,${0.12 + 0.1 * pts[i].v})`; g.beginPath(); g.moveTo(pts[i - 1].x, pts[i - 1].y); g.lineTo(pts[i].x, pts[i].y); g.stroke(); } }
+    for (let i = 0; i < DAYS; i++) { const p = pts[i]; const pulse = 1 + 0.25 * Math.sin(t * 0.002 + i); g.fillStyle = p.v ? COL[p.v] : '#2a2e38'; g.beginPath(); g.arc(p.x, p.y, (p.v ? 2.2 + p.v * 0.9 : 1.4) * pulse, 0, Math.PI * 2); g.fill(); if (p.v === 3) { g.fillStyle = 'rgba(255,122,89,.18)'; g.beginPath(); g.arc(p.x, p.y, 10 * pulse, 0, Math.PI * 2); g.fill(); } }
+  } },
+  chemin: { name: '2 · Le chemin', desc: 'Une route de dalles qui monte vers l’horizon. Chaque dalle allumée est un jour tenu. Au défilement, la caméra avance : on « marche » dans son année.', draw(t) {
+    bg(); const hz = H * 0.42; const vx = W * 0.6;
+    for (let i = DAYS - 1; i >= 0; i--) { const k = (i + (t * 0.0008) % 1) / DAYS; const z = 1 - Math.pow(1 - k, 2.2); const y = hz + (H - hz) * (1 - z) * 1.05; const w = 120 * (1 - z) + 6; const x = vx - w / 2 + Math.sin(i * 0.11) * 40 * (1 - z); const h = 9 * (1 - z) + 1; const v = data[(i + Math.floor(t * 0.0008)) % DAYS];
+      g.fillStyle = v ? COL[v] : '#171a21'; g.globalAlpha = 0.25 + 0.75 * (1 - z); g.fillRect(x, y, w, h); if (v === 3) { g.fillStyle = 'rgba(255,122,89,.25)'; g.fillRect(x - 6, y - 4, w + 12, h + 8); } }
+    g.globalAlpha = 1; const grad = g.createLinearGradient(0, hz - 80, 0, hz + 40); grad.addColorStop(0, '#090a0c'); grad.addColorStop(1, 'rgba(9,10,12,0)'); g.fillStyle = grad; g.fillRect(0, hz - 80, W, 120);
+  } },
+  vagues: { name: '3 · Vagues d’encre', desc: 'Même langage que l’intro de l’app : des nappes de lignes sinusoïdales. L’amplitude suit la régularité de l’année ; les jours complets allument des crêtes corail.', draw(t) {
+    bg(); for (let l = 0; l < 14; l++) { g.beginPath(); for (let x = 0; x <= W; x += 6) { const i = Math.floor((x / W) * DAYS); const v = data[i]; const amp = 18 + v * 14; const y = H * 0.35 + l * 34 + Math.sin(x * 0.008 + t * 0.0012 + l * 0.6) * amp + Math.sin(x * 0.02 - t * 0.0007) * 6; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = l % 4 === 0 ? `rgba(255,122,89,${0.35 - l * 0.015})` : `rgba(123,108,255,${0.28 - l * 0.015})`; g.lineWidth = l % 4 === 0 ? 1.6 : 1; g.stroke(); }
+    for (let i = 0; i < DAYS; i += 3) { if (data[i] === 3) { const x = (i / DAYS) * W; const y = H * 0.35 + Math.sin(x * 0.008 + t * 0.0012) * 60; g.fillStyle = 'rgba(255,122,89,.9)'; g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fill(); } }
+  } },
+  mosaique: { name: '4 · Mosaïque en perspective', desc: 'La grille GitHub des contributions, en grand et en perspective : 53 semaines × 7 jours. Les cases s’allument une à une au défilement. Lisible en une seconde.', draw(t) {
+    bg(); const cols = 53, rows = 7; const cw = Math.min(26, (W * 0.7) / cols); const ox = W * 0.28, oy = H * 0.5 - rows * cw * 0.9;
+    g.save(); g.transform(1, 0, -0.35, 0.78, 0, H * 0.22);
+    const lit = Math.floor((t * 0.00012 % 1.2) * DAYS);
+    for (let i = 0; i < DAYS; i++) { const col = Math.floor(i / 7), row = i % 7; const v = i < lit ? data[i] : 0; const x = ox + col * cw, y = oy + row * cw; g.fillStyle = v ? COL[v] : '#15181f'; g.fillRect(x + 2, y + 2, cw - 4, cw - 4); if (v === 3 && i > lit - 8) { g.fillStyle = 'rgba(255,122,89,.35)'; g.fillRect(x - 2, y - 2, cw + 4, cw + 4); } }
+    g.restore();
+  } },
+  anneau: { name: '5 · L’anneau de l’année', desc: 'Les 371 jours en cercle, comme un cadran. L’anneau se remplit au défilement, les séries forment des arcs continus. Simple, fort, parfait en logo animé.', draw(t) {
+    bg(); const cx = W * 0.65, cy = H * 0.5, R = Math.min(W, H) * 0.34; const lit = Math.floor((t * 0.00015 % 1.15) * DAYS);
+    for (let i = 0; i < DAYS; i++) { const a0 = -Math.PI / 2 + (i / DAYS) * Math.PI * 2, a1 = a0 + (Math.PI * 2) / DAYS * 0.8; const v = i < lit ? data[i] : 0; const r0 = R - (v ? 12 + v * 14 : 6);
+      g.strokeStyle = v ? COL[v] : '#1b1e26'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); g.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2); g.stroke();
+    const kept = data.slice(0, Math.min(lit, DAYS)).filter(Boolean).length; g.fillStyle = '#eceef1'; g.font = '600 54px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(kept, cx, cy + 14); g.fillStyle = '#a4aab4'; g.font = '400 15px Inter, system-ui, sans-serif'; g.fillText('days kept', cx, cy + 40);
+  } },
+};
+let cur = location.hash.slice(1) || 'constellation'; if (!DEMOS[cur]) cur = 'constellation';
+const nav = document.getElementById('nav'), tag = document.getElementById('tag');
+for (const k in DEMOS) { const b = document.createElement('button'); b.textContent = DEMOS[k].name; b.onclick = () => { cur = k; location.hash = k; paintNav(); }; b.dataset.k = k; nav.appendChild(b); }
+function paintNav() { nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur)); tag.innerHTML = `<b>${DEMOS[cur].name}</b>${DEMOS[cur].desc}`; }
+paintNav();
+let t0 = performance.now(); (function loop(now) { DEMOS[cur].draw(now - t0 + 20000); requestAnimationFrame(loop); })(t0);
+</script></body></html>
