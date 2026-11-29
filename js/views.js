@@ -135,7 +135,7 @@ function habitItem(h, stamp) {
 function taskRow(x) {
   const done = x.status === 'done';
   return `
-  <div class="task-row ${L.PRIORITIES[x.priority].cls}" data-action="edit-task" data-id="${x.id}" tabindex="0">
+  <div class="task-row ${(L.PRIORITIES[x.priority] || L.PRIORITIES[1]).cls}" data-action="edit-task" data-id="${x.id}" tabindex="0">
     <button class="tcheck ${done ? 'on' : ''}" data-action="task-done" data-id="${x.id}" aria-label="${t('tasks.mark_done')}">${icon('check')}</button>
     <div class="tr-main">
       <p class="tr-title">${esc(x.title)}</p>

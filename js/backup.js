@@ -22,6 +22,17 @@ export function exportJSON() {
   toast(t('settings.exported'));
 }
 
+/** Remplace les données en gardant la session du compte et les clés locales (gist, coach) de cet appareil :
+ *  une sauvegarde importée ne déconnecte pas et ne contient de toute façon ni jeton ni clé. */
+function restore(data, { keepSync = true } = {}) {
+  const cur = st().settings;
+  const d = normalize(data);
+  d.settings.cloud = { ...cur.cloud };
+  if (keepSync) d.settings.sync = { ...cur.sync };
+  d.settings.ai = cur.ai;
+  replaceState(d);
+}
+
 export function validData(data) {
   return data && Array.isArray(data.habits) && Array.isArray(data.tasks);
 }
@@ -31,7 +42,7 @@ export async function importFile(file) {
   try {
     const data = JSON.parse(await file.text());
     if (!validData(data)) throw new Error('format');
-    replaceState(data);
+    restore(data);
     toast(t('settings.imported'));
   } catch (_) {
     toast(t('settings.import_bad'));
@@ -39,7 +50,7 @@ export async function importFile(file) {
 }
 
 export async function shareBackup() {
-  const file = new File([JSON.stringify(st())], `momentum-${dateKey(today())}.json`, { type: 'application/json' });
+  const file = new File([JSON.stringify(portable())], `momentum-${dateKey(today())}.json`, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Momentum' }); } catch (_) { /* annulé */ }
   } else {
@@ -96,7 +107,7 @@ export async function applyTransferCode(code) {
     if (m[1] === '1') bytes = await pipe(bytes, DecompressionStream, 'deflate-raw');
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (!validData(data)) throw new Error('format');
-    replaceState(data);
+    restore(data);
     toast(t('settings.transfer_ok'));
     return true;
   } catch (_) {
@@ -129,7 +140,7 @@ export function restoreSnapshot(date) {
   if (!snap) return;
   const label = fmtShort(parseKey(date));
   if (!confirm(t('settings.snapshot_confirm', { date: label }))) return;
-  replaceState(JSON.parse(snap.data));
+  restore(JSON.parse(snap.data));
   toast(t('settings.snapshot_restored', { date: label }));
 }
 
@@ -159,7 +170,7 @@ export async function pushSync({ quiet = false } = {}) {
   const sync = st().settings.sync;
   if (!sync.token) { if (!quiet) toast(t('settings.sync_need_token')); return false; }
   try {
-    const body = JSON.stringify({ description: 'Momentum · sauvegarde', public: false, files: { [FILE]: { content: JSON.stringify(st()) } } });
+    const body = JSON.stringify({ description: 'Momentum · sauvegarde', public: false, files: { [FILE]: { content: JSON.stringify(portable()) } } });
     const r = sync.gistId
       ? await fetch(`${API}/gists/${sync.gistId}`, { method: 'PATCH', headers: headers(), body })
       : await fetch(`${API}/gists`, { method: 'POST', headers: headers(), body });
@@ -185,9 +196,8 @@ export async function pullSync({ quiet = false, force = false } = {}) {
     if (remote.updatedAt === st().updatedAt) { if (!quiet) toast(t('settings.sync_same')); return false; }
     if (!force && !quiet && remote.updatedAt < st().updatedAt && !confirm(t('settings.sync_conflict'))) return false;
     const keep = { ...st().settings.sync, lastAt: new Date().toISOString() };
-    const data = normalize(remote);
-    data.settings.sync = keep;
-    replaceState(data);
+    restore(remote, { keepSync: false });
+    st().settings.sync = keep; save();
     if (!quiet) toast(t('settings.sync_pulled'));
     return true;
   } catch (e) {
@@ -205,9 +215,8 @@ export function autoSync(event) {
     fetchGist().then((remote) => {
       if (remote && validData(remote) && remote.updatedAt > st().updatedAt) {
         const keep = { ...sync, lastAt: new Date().toISOString() };
-        const data = normalize(remote);
-        data.settings.sync = keep;
-        replaceState(data);
+        restore(remote, { keepSync: false });
+        st().settings.sync = keep; save();
         toast(t('settings.sync_pulled'));
       }
     }).catch(() => {});

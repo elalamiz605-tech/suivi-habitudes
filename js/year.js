@@ -251,6 +251,7 @@ export function createYear(canvas, { motion = true, data = null, embedded = fals
       removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVis);
       geo.dispose(); mat.dispose(); renderer.dispose();
+      renderer.forceContextLoss?.(); // libère le contexte WebGL tout de suite (limite de contextes par onglet)
     },
   };
 }

@@ -9,6 +9,8 @@
 
 ![Today page](assets/apercu.jpg)
 
+> **Self-hosting the server?** The hosted build's Content-Security-Policy (`app.html`) only allows `momentum-cloud.onrender.com`, `api.github.com`, `gist.githubusercontent.com` and `api.anthropic.com`. If you point the app at your own Momentum Cloud, add its origin to `connect-src` and regenerate the hashes with `scripts/csp.mjs` (or serve your own copy of the app).
+
 ## Features
 
 ### 🧊 What the others don't have

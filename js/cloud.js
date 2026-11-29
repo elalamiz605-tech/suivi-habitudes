@@ -57,26 +57,41 @@ function messageFor(code, status, data) {
 export async function register(email, password) {
   const s = store.state.settings;
   const res = await api('/auth/register', { method: 'POST', body: { email, password, name: s.name, lang: s.lang }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
-  save();
-  await createKeys(password, res.recoveryCode);
-  await afterSignIn();
+  await startSession({ token: res.token, email: res.user.email, totp: false }, async () => {
+    try { await createKeys(password, res.recoveryCode); } catch (e) { console.warn('Chiffrement non activé :', e); toast(t('e2e.setup_failed')); }
+  });
   return res.recoveryCode || '';
+}
+
+/** Ouvre la session localement, puis prépare les clés et fait la première synchro. Si l'une des deux échoue,
+ *  l'état d'avant est rétabli : jamais de compte « à moitié connecté » (jeton sans clé, ou clé sans données). */
+async function startSession(fields, prepare) {
+  const before = { ...cloud() };
+  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '', key: '', totp: false, ...fields });
+  save();
+  try {
+    const out = await prepare();
+    await afterSignIn();
+    return out;
+  } catch (e) {
+    Object.assign(cloud(), before);
+    save();
+    throw e;
+  }
 }
 
 /** Mot de passe oublié : e-mail + code de secours → nouveau mot de passe, puis connexion. Renvoie le nouveau code. */
 export async function resetPassword(email, code, password) {
   const res = await api('/auth/reset', { method: 'POST', body: { email, code, password }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '' });
-  save();
-  // La clé de données est enveloppée par l'ancien code : on l'ouvre avec, puis on la ré-enveloppe
-  // avec le nouveau mot de passe et le nouveau code. Un compte sans clés (ancien) en reçoit.
-  const keys = await fetchKeys();
-  if (keys) {
-    const raw = await X.unwrapDataKey(keys.rcWrap, await X.deriveWrappingKey(X.normalizeRecovery(code), keys.salt, keys.kdf));
-    await storeKeys(raw, password, res.recoveryCode, keys.salt);
-  } else await createKeys(password, res.recoveryCode);
-  await afterSignIn();
+  await startSession({ token: res.token, email: res.user.email, totp: !!res.user.totp }, async () => {
+    // La clé de données est enveloppée par l'ancien code : on l'ouvre avec, puis on la ré-enveloppe
+    // avec le nouveau mot de passe et le nouveau code. Un compte sans clés (ancien) en reçoit.
+    const keys = await fetchKeys();
+    if (keys) {
+      const raw = await X.unwrapDataKey(keys.rcWrap, await X.deriveWrappingKey(X.normalizeRecovery(code), keys.salt, keys.kdf));
+      await storeKeys(raw, password, res.recoveryCode, keys.salt);
+    } else await createKeys(password, res.recoveryCode);
+  });
   return res.recoveryCode || '';
 }
 
@@ -123,12 +138,13 @@ async function openKeys(password) {
 export async function newRecoveryCode() {
   const keys = await fetchKeys();
   if (keys && !cloud().key) throw new Error(t('e2e.no_key'));
-  const { recoveryCode } = await api('/auth/recovery', { method: 'POST' });
-  if (keys) {
-    const rcWrap = await X.wrapDataKey(cloud().key, await X.deriveWrappingKey(X.normalizeRecovery(recoveryCode), keys.salt, keys.kdf));
-    await api('/me/keys', { method: 'PUT', body: { salt: keys.salt, kdf: keys.kdf, pwWrap: keys.pwWrap, rcWrap } });
-  }
-  return recoveryCode;
+  if (!keys) return (await api('/auth/recovery', { method: 'POST' })).recoveryCode;
+  // Le code est tiré ici : son empreinte et la nouvelle enveloppe partent dans la même requête,
+  // donc jamais de code affiché qui n'ouvrirait pas la clé.
+  const code = X.newRecoveryCode();
+  const rcWrap = await X.wrapDataKey(cloud().key, await X.deriveWrappingKey(X.normalizeRecovery(code), keys.salt, keys.kdf));
+  const res = await api('/auth/recovery', { method: 'POST', body: { code, rcWrap } });
+  return res.recoveryCode || code;
 }
 
 /** Ce que le serveur voit en clair : juste de quoi envoyer les rappels et afficher le défi entre amis. */
@@ -170,7 +186,8 @@ async function outbound() {
 async function inbound(remote) {
   if (remote.data && remote.data.enc) {
     if (!cloud().key) throw new Error(t('e2e.no_key'));
-    const data = await X.decryptJSON(remote.data.enc, cloud().key);
+    let data;
+    try { data = await X.decryptJSON(remote.data.enc, cloud().key); } catch (e) { throw new Error(e.code === 'no_decompress' ? t('cloud.err_browser') : t('e2e.bad_key')); }
     return { data, version: remote.version, updatedAt: data.updatedAt || remote.data.meta?.updatedAt || '' };
   }
   return { data: remote.data, version: remote.version, updatedAt: remote.data?.updatedAt || '' };
@@ -198,11 +215,7 @@ export function deviceLabel(ua = '') {
 /** Connexion. Renvoie un nouveau code de secours si le compte vient de recevoir ses clés de chiffrement. */
 export async function login(email, password, code = '') {
   const res = await api('/auth/login', { method: 'POST', body: code ? { email, password, code } : { email, password }, auth: false });
-  Object.assign(cloud(), { token: res.token, email: res.user.email, version: 0, lastAt: '', key: '', totp: !!res.user.totp });
-  save();
-  const fresh = await openKeys(password);
-  await afterSignIn();
-  return fresh;
+  return startSession({ token: res.token, email: res.user.email, totp: !!res.user.totp }, () => openKeys(password));
 }
 
 /** Première synchro après connexion : on prend la version la plus récente des deux côtés. */
@@ -213,7 +226,10 @@ async function afterSignIn() {
   // Des données locales « qui comptent » : au moins une validation ou une tâche.
   const localHasWork = local.habits.some((h) => Object.keys(h.log || {}).length) || local.tasks.length > 0;
   if (remote && (!localHasWork || confirm(t('cloud.use_remote_confirm')))) applyRemote(remote);
-  else await push({ quiet: true });
+  else {
+    if (remote) { cloud().version = remote.version; save(); } // on écrase en connaissance de cause, à partir de la bonne version
+    if (!(await push({ quiet: true, strict: true }))) throw new Error(t('cloud.first_sync_failed'));
+  }
   toast(t('cloud.signed_in', { email: cloud().email }));
 }
 
@@ -245,7 +261,7 @@ function applyRemote(remote) {
   replaceState(data);
 }
 
-export async function push({ quiet = false } = {}) {
+export async function push({ quiet = false, strict = false, retry = true } = {}) {
   if (!isSignedIn()) return false;
   const c = cloud();
   try {
@@ -255,13 +271,16 @@ export async function push({ quiet = false } = {}) {
     if (!quiet) toast(t('cloud.pushed'));
     return true;
   } catch (e) {
-    if (e.status === 409) {
-      // Un autre appareil a écrit entre-temps : le plus récent gagne, puis on renvoie.
-      const remote = await inbound(await api('/data'));
-      if (remote.updatedAt > store.state.updatedAt) { applyRemote(remote); if (!quiet) toast(t('cloud.pulled')); return true; }
-      c.version = remote.version; save();
-      return push({ quiet });
-    }
+    try {
+      if (e.status === 409 && retry) {
+        // Un autre appareil a écrit entre-temps : le plus récent gagne, puis on renvoie (une seule fois).
+        const remote = await inbound(await api('/data'));
+        if (remote.updatedAt > store.state.updatedAt) { applyRemote(remote); if (!quiet) toast(t('cloud.pulled')); return true; }
+        c.version = remote.version; save();
+        return push({ quiet, strict, retry: false });
+      }
+    } catch (e2) { e = e2; }
+    if (strict) throw e;
     if (!quiet) toast(e.message);
     return false;
   }
@@ -358,3 +377,16 @@ export async function checkServerCoach() {
   return coachState.enabled;
 }
 export const serverReview = (summary, lang, name) => api('/coach/review', { method: 'POST', body: { summary, lang, name } }).then((r) => r.text);
+
+// ---------- Profil ----------
+
+let profileTimer = 0;
+/** Prénom et langue changés dans les réglages : le compte suit (sert aux rappels et au défi entre amis). */
+export function syncProfile() {
+  if (!isSignedIn()) return;
+  clearTimeout(profileTimer);
+  profileTimer = setTimeout(() => {
+    const { name, lang } = store.state.settings;
+    api('/me', { method: 'PATCH', body: { name: String(name || '').slice(0, 30), lang } }).catch(() => {});
+  }, 1500);
+}

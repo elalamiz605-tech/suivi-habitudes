@@ -10,7 +10,15 @@ export const supported = () => !!subtle();
 
 export const KDF = { name: 'PBKDF2', iter: 600000, hash: 'SHA-256' };
 
-export const toB64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const toB64 = (bytes) => {
+  const u = new Uint8Array(bytes);
+  let bin = '';
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); // par blocs : pas de limite d'arguments
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const RC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // même alphabet que le serveur : pas de 0/O ni 1/I
+/** Code de secours tiré localement : XXXX-XXXX-XXXX-XXXX. */
+export const newRecoveryCode = () => Array.from(randomBytes(16), (b) => RC_ALPHABET[b % 32]).join('').match(/.{4}/g).join('-');
 export const fromB64 = (s) => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
 export const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 
@@ -65,6 +73,7 @@ export async function decryptJSON(blob, rawB64) {
   const key = await aesKey(rawB64, ['decrypt']);
   const body = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: fromB64(blob.iv) }, key, fromB64(blob.ct)));
   const payload = body.subarray(1);
+  if (body[0] === 1 && typeof DecompressionStream === 'undefined') { const e = new Error('no_decompress'); e.code = 'no_decompress'; throw e; }
   const plain = body[0] === 1 ? await gzip(payload, 'gunzip') : payload;
   return JSON.parse(dec.decode(plain));
 }

@@ -518,7 +518,7 @@ viewEl.addEventListener('input', (e) => {
 // ---------- Réglages ----------
 
 const settingHandlers = {
-  name: (el) => S.updateSettings({ name: el.value.trim() }),
+  name: (el) => { S.updateSettings({ name: el.value.trim() }); C.syncProfile(); },
   motion(el) {
     st().settings.motion = el.checked;
     S.save();
@@ -532,7 +532,7 @@ const settingHandlers = {
     S.save();
     applyTheme();
   },
-  lang: (el) => S.updateSettings({ lang: el.value }),
+  lang: (el) => { S.updateSettings({ lang: el.value }); C.syncProfile(); },
   dayStart: (el) => S.updateSettings({ dayStart: Number(el.value) }),
   vacation(el) {
     S.setVacation(el.checked);

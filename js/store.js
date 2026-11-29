@@ -172,8 +172,10 @@ export function normalize(s) {
     ...s,
     habits: (s.habits || []).map((h) => newHabit({
       ...h,
-      color: OLD_COLORS[h.color] || h.color || COLORS[0],
-      id: h.id || uid(),
+      color: /^#[0-9a-f]{6}$/i.test(OLD_COLORS[h.color] || h.color || '') ? (OLD_COLORS[h.color] || h.color) : COLORS[0],
+      id: typeof h.id === 'string' && h.id ? h.id : uid(),
+      name: String(h.name || '').slice(0, 120),
+      time: /^\d{2}:\d{2}$/.test(h.time || '') ? h.time : '',
       schedule: { ...newHabit().schedule, ...(h.schedule || {}) },
       reminders: Array.isArray(h.reminders) ? h.reminders.filter(Boolean).slice(0, 3) : [],
       log: h.log || {},
@@ -184,7 +186,7 @@ export function normalize(s) {
       mini: h.mini || {},
       links: Array.isArray(h.links) ? h.links.filter((l) => l && typeof l.url === 'string' && /^https:\/\//.test(l.url)).slice(0, 4) : [],
     })),
-    tasks: (s.tasks || []).map((t) => newTask({ ...t, id: t.id || uid(), subtasks: t.subtasks || [] })),
+    tasks: (s.tasks || []).map((t) => newTask({ ...t, id: typeof t.id === 'string' && t.id ? t.id : uid(), priority: [0, 1, 2, 3].includes(t.priority) ? t.priority : 1, subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] })),
     routines: (s.routines || []).map((r) => newRoutine({ ...r, id: r.id || uid(), habitIds: Array.isArray(r.habitIds) ? r.habitIds : [] })),
     profile: { ...base.profile, ...(s.profile || {}) },
     settings: { ...def, ...(s.settings || {}), sync: { ...def.sync, ...((s.settings || {}).sync || {}) }, ai: { ...def.ai, ...((s.settings || {}).ai || {}) }, cloud: { ...def.cloud, ...((s.settings || {}).cloud || {}) }, reviews: (s.settings || {}).reviews || {} },
@@ -224,6 +226,19 @@ function load() {
 
 export const store = { state: load() };
 const listeners = new Set();
+
+// Un autre onglet (ou la fenêtre installée) a écrit : on recharge sans ré-écrire, pour que chaque onglet
+// montre la même chose au lieu d'écraser l'autre à son prochain enregistrement.
+addEventListener('storage', (e) => {
+  if (e.key !== KEY || !e.newValue) return;
+  try {
+    const s = JSON.parse(e.newValue);
+    if (!s || s.version !== 2 || !(s.updatedAt > store.state.updatedAt)) return;
+    store.state = normalize(s);
+    applySettings(store.state);
+    listeners.forEach((fn) => fn(store.state));
+  } catch (_) { /* illisible : on garde l'état courant */ }
+});
 
 export function subscribe(fn) {
   listeners.add(fn);
