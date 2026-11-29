@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>Momentum · Privacy policy</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark light; --bg: #090a0c; --text: #eceef1; --muted: #a4aab4; --line: #2b3037; --signal: #ff5b3a; }
+    @media (prefers-color-scheme: light) { :root { --bg: #f4f5f7; --text: #15171b; --muted: #5a606a; --line: #d9dce2; --signal: #e8492a; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 30px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 32px 0 8px; }
+    p, li { color: var(--muted); } b { color: var(--text); }
+    .meta { font-size: 14px; margin-bottom: 28px; }
+    a { color: var(--signal); } hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+    .lang { display: flex; gap: 12px; font-size: 14px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="lang"><a href="#en">English</a><a href="#fr">Français</a><a href="index.html">← Momentum</a></nav>
+
+  <section id="en">
+    <h1>Privacy policy</h1>
+    <p class="meta">Momentum, habit and task tracker · published by Ziad El Alami · last updated 29 November 2026 · contact: <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
+
+    <h2>The short version</h2>
+    <p><b>Without an account, nothing leaves your device.</b> Habits, tasks, notes and moods are stored in your browser only. There are no analytics, no trackers, no advertising cookies.</p>
+
+    <h2>With a Momentum Cloud account (optional)</h2>
+    <ul>
+      <li><b>What we store:</b> your e-mail address, a password hash (bcrypt), the hash of your recovery code, your first name and language if you entered them, session tokens (hashed), optional push notification subscriptions, optional two-factor secret, and your synced data.</li>
+      <li><b>Your synced data is encrypted on your device</b> (AES-256-GCM) before upload. The key never leaves your device in clear; the server only keeps it wrapped by your password and by your recovery code. The server cannot read your habits, tasks, notes or moods.</li>
+      <li><b>What the server can read:</b> a small digest needed for reminders and the buddy challenge: habit names with their reminder times for the coming days, today's done/total counters, your best streak, your language and time zone.</li>
+      <li><b>Buddy challenge:</b> if you link with a friend, they see your first name, today's done/total counters and your best streak. Nothing else. You can remove the link at any time.</li>
+      <li><b>AI coach:</b> only when you click "Write with AI", a text summary of your week (success rates, habit names, streaks) is sent to Anthropic's API to write the review. It is not used otherwise.</li>
+      <li><b>Hosting:</b> the server runs on Render (EU region) with a PostgreSQL database. Traffic is encrypted (HTTPS).</li>
+      <li><b>Retention and deletion:</b> your data is kept while the account exists. Deleting the account (Settings → Delete account) removes everything immediately, including push subscriptions and buddy links. Sessions expire after 30 days.</li>
+      <li><b>Security:</b> per-account lockout after repeated failures, optional two-factor authentication, per-device sign-out, dependency audits. Details: <a href="https://github.com/elalamiz605-tech/momentum-cloud/blob/main/SECURITY.md">security policy</a>.</li>
+    </ul>
+
+    <h2>Optional GitHub sync</h2>
+    <p>If you enable gist sync, your data is stored in a private gist on <b>your own</b> GitHub account, using a token that stays in your browser. GitHub's privacy policy applies to that copy.</p>
+
+    <h2>Affiliate links</h2>
+    <p>Some habit pages show product suggestions. These are affiliate links (Amazon Associates): if you buy, Momentum earns a small commission at no extra cost to you. They are marked as such. No data about you is sent by showing them; clicking takes you to Amazon, whose own policy applies.</p>
+
+    <h2>Programs and unlock codes</h2>
+    <p>Paid programs are unlocked with a code checked on your device. No payment data is processed in the app.</p>
+
+    <h2>Your rights</h2>
+    <p>You can export all your data at any time (Settings → Export), delete it from the device (Settings → Erase everything) and delete your account. For any question or request, write to <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p>
+  </section>
+
+  <hr>
+
+  <section id="fr" lang="fr">
+    <h1>Politique de confidentialité</h1>
+    <p class="meta">Momentum, suivi d’habitudes et de tâches · éditée par Ziad El Alami · mise à jour le 29 novembre 2026 · contact : <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
+
+    <h2>En bref</h2>
+    <p><b>Sans compte, rien ne quitte votre appareil.</b> Habitudes, tâches, notes et humeurs sont stockées dans votre navigateur uniquement. Pas de statistiques d’audience, pas de traceurs, pas de cookies publicitaires.</p>
+
+    <h2>Avec un compte Momentum Cloud (optionnel)</h2>
+    <ul>
+      <li><b>Ce que nous stockons :</b> votre e-mail, une empreinte du mot de passe (bcrypt), l’empreinte du code de secours, votre prénom et votre langue si renseignés, les jetons de session (hachés), les abonnements aux notifications push si activés, le secret de double authentification si activée, et vos données synchronisées.</li>
+      <li><b>Vos données synchronisées sont chiffrées sur votre appareil</b> (AES-256-GCM) avant l’envoi. La clé ne quitte jamais l’appareil en clair ; le serveur n’en garde qu’une version enveloppée par votre mot de passe et par votre code de secours. Le serveur ne peut pas lire vos habitudes, tâches, notes ni humeurs.</li>
+      <li><b>Ce que le serveur peut lire :</b> un petit résumé nécessaire aux rappels et au défi entre amis : noms des habitudes avec leurs heures de rappel pour les jours à venir, compteurs du jour (faites/total), meilleure série, langue et fuseau horaire.</li>
+      <li><b>Défi entre amis :</b> si vous vous liez à un ami, il voit votre prénom, vos compteurs du jour et votre meilleure série. Rien d’autre. Vous pouvez rompre le lien à tout moment.</li>
+      <li><b>Coach IA :</b> uniquement quand vous cliquez sur « Rédiger avec l’IA », un résumé textuel de votre semaine (taux de réussite, noms des habitudes, séries) est envoyé à l’API d’Anthropic pour rédiger le bilan. Il n’est pas utilisé autrement.</li>
+      <li><b>Hébergement :</b> le serveur tourne sur Render (région UE) avec une base PostgreSQL. Les échanges sont chiffrés (HTTPS).</li>
+      <li><b>Conservation et suppression :</b> les données sont conservées tant que le compte existe. Supprimer le compte (Réglages → Supprimer le compte) efface tout immédiatement, abonnements push et liens d’amis compris. Les sessions expirent après 30 jours.</li>
+      <li><b>Sécurité :</b> blocage progressif après échecs répétés, double authentification optionnelle, déconnexion par appareil, audit des dépendances. Détails : <a href="https://github.com/elalamiz605-tech/momentum-cloud/blob/main/SECURITY.md">politique de sécurité</a>.</li>
+    </ul>
+
+    <h2>Synchronisation GitHub (optionnelle)</h2>
+    <p>Si vous activez la synchronisation par gist, vos données sont stockées dans un gist privé de <b>votre propre</b> compte GitHub, avec un jeton qui reste dans votre navigateur. La politique de confidentialité de GitHub s’applique à cette copie.</p>
+
+    <h2>Liens affiliés</h2>
+    <p>Certaines pages d’habitude proposent des produits. Ce sont des liens affiliés (Partenaires Amazon) : si vous achetez, Momentum touche une petite commission, sans surcoût pour vous. Ils sont signalés comme tels. Les afficher n’envoie aucune donnée ; cliquer vous emmène sur Amazon, dont la politique s’applique.</p>
+
+    <h2>Programmes et codes de déblocage</h2>
+    <p>Les programmes payants se débloquent avec un code vérifié sur votre appareil. Aucune donnée de paiement n’est traitée dans l’application.</p>
+
+    <h2>Vos droits</h2>
+    <p>Vous pouvez exporter toutes vos données à tout moment (Réglages → Exporter), les effacer de l’appareil (Réglages → Tout effacer) et supprimer votre compte. Pour toute question ou demande : <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1123,3 +1123,8 @@ addTranslations('en', {
   'prg.sideproject.name': 'Launch your side project', 'prg.sideproject.desc': 'Two months to make progress every day, ship every week and talk to real users.', 'prg.sideproject.ship': 'Ship an update', 'prg.sideproject.talkuser': 'Talk to a user',
   'tpl.u_sessions': 'sessions', 'aff.title': 'To help you', 'aff.note': 'affiliate links: a small commission for Momentum, at no extra cost to you',
 });
+
+// ---------- À propos ----------
+addTranslations('fr', { 'about.feedback': 'Donner mon avis', 'about.feedback_subject': 'mon avis', 'about.privacy': 'Confidentialité' });
+addTranslations('es', { 'about.feedback': 'Enviar mi opinión', 'about.feedback_subject': 'mi opinión', 'about.privacy': 'Privacidad' });
+addTranslations('en', { 'about.feedback': 'Send feedback', 'about.feedback_subject': 'feedback', 'about.privacy': 'Privacy' });

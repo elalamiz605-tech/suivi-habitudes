@@ -896,7 +896,11 @@ export function viewSettings(s, ui = {}) {
     <article class="panel">
       <div class="panel-head"><h3>${icon('info')}${t('settings.about')}</h3><span class="muted">${t('settings.version', { v: APP_VERSION })}</span></div>
       <p class="muted">${t('settings.about_text')}</p>
-      <p class="muted"><a class="link" href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">GitHub ${icon('chev-r')}</a></p>
+      <div class="btn-row">
+        <a class="btn" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a>
+        <a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">${icon('lock')}${t('about.privacy')}</a>
+        <a class="btn ghost" href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">GitHub${icon('external')}</a>
+      </div>
     </article>
   </section>`;
 }

@@ -169,5 +169,6 @@ export const AR = {
   'prg.digital21.name': 'تخلص رقمي في 21 يومًا', 'prg.digital21.desc': 'استعادة السيطرة على الهاتف: صباح بلا شاشة، غرفة نوم بلا هاتف، شبكات محدودة.', 'prg.digital21.phoneout': 'الهاتف خارج غرفة النوم', 'prg.digital21.social1h': 'الشبكات الاجتماعية: ساعة كحد أقصى', 'prg.digital21.nophonemorning': 'صباح بلا هاتف',
   'prg.sideproject.name': 'إطلاق مشروعك الجانبي', 'prg.sideproject.desc': 'شهران للتقدم كل يوم، والنشر كل أسبوع، والحديث مع مستخدمين حقيقيين.', 'prg.sideproject.ship': 'نشر تقدم', 'prg.sideproject.talkuser': 'الحديث مع مستخدم',
   'tpl.u_sessions': 'جلسات', 'aff.title': 'لمساعدتك', 'aff.note': 'روابط تسويق بالعمولة: عمولة صغيرة لـ Momentum دون تكلفة إضافية عليك',
+  'about.feedback': 'إرسال رأيي', 'about.feedback_subject': 'رأيي', 'about.privacy': 'الخصوصية',
   'recovery.settings_hint': 'فقدت رمز الاستعادة؟ ولّد واحدًا جديدًا ما دمت مسجّل الدخول.',
 };
