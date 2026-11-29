@@ -25,6 +25,8 @@
 - **Three tracking types**: done / not done, **numeric goal** (8 glasses of water, 20 pages…) or **bad habit to quit** ("days without" counter).
 - **Five frequencies**: every day, specific days, **X times a week**, **every X days**, **X times a month**.
 - **Templates library** to create a habit in one click (water, meditation, reading, workout, language, no sugar, no screens…).
+- **Programs**: ready-made packs (habits + routines + an end-of-program review task) added in one click. Three free ones; six full programs (30 days without sugar, Ramadan routine, exam preparation, 8-week fitness, 21-day digital detox, side project) unlocked with a code sold by the author, verified offline.
+- **Resources**: habits created from a template show one or two useful products (affiliate links, disclosed as such) on their detail page.
 - **Routines**: group habits into a morning, afternoon or evening routine and play it step by step from the Today page, with a built-in countdown for minute-based habits.
 - **Habit detail page**: streak, record, 30/90-day rate, a month calendar where any past day can be fixed, a 26-week trend chart, and the habit's notes and moods.
 - **Skip a day** without breaking the streak, **pause a habit**, global **vacation mode**: neutralised days count neither as done nor as missed.

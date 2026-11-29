@@ -1206,3 +1206,20 @@ input.mono { font-family: var(--mono); letter-spacing: 0.06em; text-transform: u
 .twofa-row small { display: block; color: var(--text-3); font-size: 12px; margin-top: 2px; }
 .qr { display: grid; place-items: center; padding: 10px; background: #fff; border-radius: 10px; }
 .qr svg { width: 180px; height: 180px; display: block; }
+
+/* ---------- Programmes ---------- */
+.program-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.program { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.program.locked { border-style: dashed; }
+.pg-head { display: flex; align-items: center; justify-content: space-between; }
+.pg-icon { font-size: 26px; line-height: 1; }
+.pg-price { font: 500 12.5px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+.pg-price.free { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 45%, transparent); }
+.program h3 { font-size: 15.5px; }
+.program p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.program .pg-meta { color: var(--text-3); font-size: 12px; }
+.pg-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pg-since { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); font-size: 12px; }
+.pg-since .ic { width: 13px; height: 13px; color: var(--signal); }
+.chips a.chip { text-decoration: none; }
+.chips a.chip .ic { width: 12px; height: 12px; }

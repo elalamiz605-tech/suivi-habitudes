@@ -12,6 +12,8 @@ import { startReminders, requestPermission, permission, notify } from './reminde
 import { applySuggestion, reviewWeek } from './insights.js';
 import { writeReview } from './coach.js';
 import * as C from './cloud.js';
+import * as P from './programs.js';
+import { linksFor } from './affiliate.js';
 import { dateKey, today, norm, esc, prefersReducedMotion, fmtClock, fmtFull } from './utils.js';
 
 const NAV = [
@@ -23,8 +25,8 @@ const NAV = [
   { id: 'settings', key: 'nav.settings', ic: 'sliders' },
 ];
 // Pages hors menu : le bilan de la semaine (bannière du dimanche, page Statistiques, palette).
-const VIEWS = { today: V.viewToday, habits: V.viewHabits, habit: V.viewHabit, tasks: V.viewTasks, stats: V.viewStats, year: V.viewYear, review: V.viewReview, settings: V.viewSettings };
-const TITLE_KEY = { review: 'review.title' };
+const VIEWS = { today: V.viewToday, habits: V.viewHabits, habit: V.viewHabit, programs: V.viewPrograms, tasks: V.viewTasks, stats: V.viewStats, year: V.viewYear, review: V.viewReview, settings: V.viewSettings };
+const TITLE_KEY = { review: 'review.title', programs: 'prg.title' };
 
 const viewEl = document.getElementById('view');
 const ui = { pushOn: false, buddies: [], inviteCode: '', habitCat: '', taskQ: '', taskPrio: '', taskProj: '', taskSort: 'prio', stamp: '', yearStage: 0, aiBusy: false, aiError: '', obPicks: new Set([0, 1, 10]), obName: '' };
@@ -85,7 +87,7 @@ function currentRoute() {
 
 function renderNav() {
   document.getElementById('nav').innerHTML = NAV.map((n, i) => `
-    <a href="#/${n.id}" class="${n.id === route || (route === 'habit' && n.id === 'habits') ? 'active' : ''}" ${n.id === route ? 'aria-current="page"' : ''}>
+    <a href="#/${n.id}" class="${n.id === route || ((route === 'habit' || route === 'programs') && n.id === 'habits') ? 'active' : ''}" ${n.id === route ? 'aria-current="page"' : ''}>
       ${icon(n.ic)}<span>${t(n.key)}</span><kbd>${i + 1}</kbd>
     </a>`).join('');
   document.getElementById('level').innerHTML = V.levelCard(st());
@@ -307,7 +309,7 @@ const actions = {
         name: t(`tpl.${x.k}`), category: t(x.cat), color: x.color || S.COLORS[idx % S.COLORS.length],
         kind: x.kind || 'check', target: x.kind === 'count' ? x.target : 1, unit: x.kind === 'count' ? t(x.unit) : '',
         schedule: { ...S.newHabit().schedule, type: x.freq || 'daily', perWeek: x.perWeek || 3, every: x.every || 2, days: x.days || [0, 1, 2, 3, 4] },
-        time: x.time || '', identity: x.identity ? t(`tpl.id_${x.identity}`) : '',
+        time: x.time || '', identity: x.identity ? t(`tpl.id_${x.identity}`) : '', tpl: x.k, links: linksFor(x.k),
       }));
     });
     s.settings.name = name;
@@ -343,6 +345,17 @@ const actions = {
   'journal-day': (el) => F.openJournalModal(S.findHabit(el.dataset.id), el.dataset.key),
   'cal-prev'() { ui.calOffset = (ui.calOffset || 0) - 1; render(); },
   'cal-next'() { ui.calOffset = Math.min(0, (ui.calOffset || 0) + 1); render(); },
+  'program-add'(el) {
+    const p = P.programById(el.dataset.id);
+    if (!p || !P.isUnlocked(p)) return;
+    P.applyProgram(p);
+    toast(t('prg.added', { name: P.programName(p) }));
+    go('today');
+  },
+  'program-unlock'(el) {
+    const p = P.programById(el.dataset.id);
+    if (p) F.openUnlockModal({ ...p, contact: P.BUY_CONTACT, unlock: (code) => P.unlockWithCode(p, code).then((ok) => { if (ok) render(); return ok; }) });
+  },
   'new-routine': () => F.openRoutineModal(),
   'edit-routine': (el) => F.openRoutineModal(S.findRoutine(el.dataset.id)),
   'delete-routine': (el) => F.deleteRoutine(S.findRoutine(el.dataset.id)),
@@ -695,6 +708,7 @@ function openPalette() {
     { label: t('palette.theme'), ic: 'moon', run: () => { s.settings.theme = resolvedTheme() === 'dark' ? 'light' : 'dark'; S.save(); applyTheme(); if (route === 'settings') render(); } },
     { label: t(vacation ? 'palette.vacation_off' : 'palette.vacation_on'), ic: 'plane', run: () => { S.setVacation(!vacation); S.commit(); toast(t(vacation ? 'settings.vacation_off' : 'settings.vacation_on')); } },
     { label: t(s.settings.motion ? 'palette.motion_off' : 'palette.motion_on'), ic: 'grid', run: () => { s.settings.motion = !s.settings.motion; S.commit(); scene ? scene.setMotion(s.settings.motion) : startScene(); } },
+    { label: t('prg.title'), ic: 'gift', run: () => go('programs') },
     ...s.routines.map((r) => ({ label: r.name, group: t('routine.title'), ic: 'play', run: () => F.openRoutinePlayer(r) })),
     ...s.habits.filter((h) => !h.archived).map((h) => ({ label: h.name, group: t('palette.habit'), ic: 'repeat', run: () => go(`habit/${h.id}`) })),
     ...s.tasks.map((x) => ({ label: x.title, group: x.status === 'done' ? t('palette.task_done') : t('palette.task'), ic: 'list', run: () => F.openTaskModal(x) })),

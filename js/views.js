@@ -9,6 +9,7 @@ import { installState } from './pwa.js';
 import { permission as notifPermission, supported as notifSupported } from './reminders.js';
 import { listSnapshots } from './backup.js';
 import { timer, TEMPLATES, TEMPLATE_CATS } from './forms.js';
+import { PROGRAMS, isFree, isUnlocked, startedAt, programName, programDesc } from './programs.js';
 import {
   esc, dateKey, today, addDays, addMonths, startOfMonth, startOfWeek, weekday, parseKey, fmtFull, fmtShort, fmtMonth, fmtDateTime, fmtClock,
   weekdays, weekdaysShort, pct, norm, relativeDue as relative,
@@ -328,7 +329,10 @@ export function viewHabits(s, ui) {
       <h1>${t('nav.habits')}</h1>
       <p class="lead">${tn(habits.length, 'habits.active')} · ${t('habits.avg30')} <b>${pct(L.overallRate(habits, 30))}</b></p>
     </div>
-    <button class="btn primary" data-action="new-habit">${icon('plus')}${t('habits.new')}</button>
+    <div class="head-actions">
+      <a class="btn" href="#/programs">${icon('gift')}${t('prg.title')}</a>
+      <button class="btn primary" data-action="new-habit">${icon('plus')}${t('habits.new')}</button>
+    </div>
   </header>
   ${cats.length ? `<div class="chips">${['', ...cats].map((c) => `<button class="chip-btn ${c === cat ? 'on' : ''}" data-action="filter-cat" data-cat="${esc(c)}">${c ? esc(c) : t('common.all')}</button>`).join('')}</div>` : ''}
   <div class="list">
@@ -434,6 +438,12 @@ export function viewHabit(s, ui = {}) {
     </article>
   </div>
 
+  ${h.links?.length ? `
+  <article class="panel detail-notes">
+    <div class="panel-head"><h3>${icon('gift')}${t('aff.title')}</h3><span class="muted">${t('aff.note')}</span></div>
+    <div class="chips">${h.links.map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="sponsored noopener">${icon('external')}${esc(l.label)}</a>`).join('')}</div>
+  </article>` : ''}
+
   <article class="panel detail-notes">
     <div class="panel-head"><h3>${icon('book')}${t('detail.notes')}</h3><button class="btn sm" data-action="journal" data-id="${h.id}">${icon('plus')}${t('today.journal')}</button></div>
     ${notes.length
@@ -441,6 +451,46 @@ export function viewHabit(s, ui = {}) {
       : `<p class="muted">${t('detail.no_notes')}</p>`}
     ${h.notes ? `<p class="hr-notes">${icon('info')}${esc(h.notes)}</p>` : ''}
   </article>`;
+}
+
+// ---------- Programmes ----------
+
+function programCard(p) {
+  const free = isFree(p), open = isUnlocked(p), since = startedAt(p);
+  const parts = [tn(p.habits.length, 'prg.habits'), tn((p.routines || []).length, 'prg.routines'), t('prg.days', { n: p.days })];
+  return `
+  <article class="program ${open ? '' : 'locked'}">
+    <div class="pg-head"><span class="pg-icon">${p.icon}</span><span class="pg-price ${free ? 'free' : ''}">${free ? t('prg.free') : `${p.price} €`}</span></div>
+    <h3>${esc(programName(p))}</h3>
+    <p>${esc(programDesc(p))}</p>
+    <p class="pg-meta">${parts.join(' · ')}</p>
+    <div class="pg-foot">
+      ${since ? `<span class="pg-since">${icon('check')}${t('prg.added_on', { date: fmtShort(parseKey(since)) })}</span>` : ''}
+      ${open
+        ? `<button class="btn sm ${since ? '' : 'primary'}" data-action="program-add" data-id="${p.id}">${icon('plus')}${t(since ? 'prg.add_again' : 'prg.add')}</button>`
+        : `<button class="btn sm primary" data-action="program-unlock" data-id="${p.id}">${icon('key')}${t('prg.unlock')}</button>`}
+    </div>
+  </article>`;
+}
+
+export function viewPrograms() {
+  const free = PROGRAMS.filter(isFree), paid = PROGRAMS.filter((p) => !isFree(p));
+  return `
+  <header class="page-head">
+    <div>
+      <a class="link back" href="#/habits">${icon('chev-l')}${t('detail.back')}</a>
+      <h1>${t('prg.title')}</h1>
+      <p class="lead">${t('prg.lead')}</p>
+    </div>
+  </header>
+  <section class="section" style="margin-top:0">
+    <div class="section-head"><h2>${t('prg.free_section')}</h2></div>
+    <div class="program-grid">${free.map(programCard).join('')}</div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>${t('prg.paid_section')}</h2><span class="muted">${t('prg.paid_hint')}</span></div>
+    <div class="program-grid">${paid.map(programCard).join('')}</div>
+  </section>`;
 }
 
 // ---------- Tâches ----------

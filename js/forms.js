@@ -6,6 +6,7 @@ import { esc, uid, weekdays, dateKey, today, fmtFull, parseKey, fmtClock } from 
 import { toast } from './ui.js';
 import { t } from './i18n.js';
 import { notify } from './reminders.js';
+import { linksFor } from './affiliate.js';
 
 const modal = () => document.getElementById('modal');
 
@@ -93,6 +94,7 @@ export function openHabitModal(existing) {
   const cats = [...new Set(store.state.habits.map((x) => x.category).filter(Boolean))];
   const W = weekdays();
   const reminders = [...(h.reminders || [])];
+  let pickedTpl = '';
   const timeOpts = (sel) => `<input type="time" value="${esc(sel)}">`;
   open(`
     ${head(existing ? t('form.habit_edit') : t('form.habit_new'))}
@@ -166,6 +168,7 @@ export function openHabitModal(existing) {
     // Modèles
     form.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => {
       const x = TEMPLATES[Number(b.dataset.tpl)];
+      pickedTpl = x.k;
       form.name.value = t(`tpl.${x.k}`);
       form.category.value = t(x.cat);
       form.querySelector(`[name=color][value="${x.color}"]`)?.click();
@@ -212,7 +215,7 @@ export function openHabitModal(existing) {
         identity: form.identity.value.trim(),
         notes: form.notes.value.trim(),
       });
-      if (!existing) store.state.habits.push(h);
+      if (!existing) { if (pickedTpl) { h.tpl = pickedTpl; h.links = linksFor(pickedTpl); } store.state.habits.push(h); }
       modal().close();
       commit();
       toast(existing ? t('form.habit_updated') : t('form.habit_created'));
@@ -595,6 +598,30 @@ export function openPasswordModal({ title, text }, onSubmit) {
       form.querySelectorAll('button').forEach((b) => (b.disabled = true));
       try { await onSubmit(form.password.value); modal().close(); }
       catch (ex) { err.textContent = ex.message; err.hidden = false; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); }
+    });
+  }, 'narrow');
+}
+
+// ---------- Programmes : déblocage par code ----------
+
+export function openUnlockModal(p) {
+  open(`
+    ${head(`${p.icon} ${esc(t(`prg.${p.id}.name`))}`)}
+    <div class="modal-body">
+      <p class="muted">${t('prg.unlock_text', { price: p.price })}</p>
+      <p class="muted">${t('prg.how_to_buy')} <a class="link" href="${p.contact}" target="_blank" rel="noopener">${t('prg.contact')}${icon('external')}</a></p>
+      <label class="field"><span>${t('prg.code')}</span><input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXX-XXXX-XXXX" class="mono" required autofocus></label>
+      <p class="form-error" data-error hidden></p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn primary">${icon('key')}${t('prg.unlock')}</button></footer>`,
+  (form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector('[data-error]');
+      const ok = await p.unlock(form.code.value);
+      if (!ok) { err.textContent = t('prg.bad_code'); err.hidden = false; return; }
+      modal().close();
+      toast(t('prg.unlocked', { name: t(`prg.${p.id}.name`) }));
     });
   }, 'narrow');
 }

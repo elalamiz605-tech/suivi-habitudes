@@ -33,6 +33,9 @@ export function newHabit(o = {}) {
     journal: {}, // { 'AAAA-MM-JJ': { mood: 1..5, note } }
     identity: '', // « quelqu'un qui lit tous les jours » : chaque validation est un vote
     mini: {}, // { 'AAAA-MM-JJ': true } jours validés en version réduite (reprise après un raté)
+    tpl: '', // modèle d'origine (clé), pour les ressources associées
+    links: [], // [{ label, url }] ressources utiles (liens affiliés)
+    program: '', // programme d'origine
     ...o,
   };
 }
@@ -63,6 +66,8 @@ export function defaultSettings() {
     motion: true,
     name: '',
     lang: detectLang(),
+    unlocked: [], // programmes payants débloqués (ids)
+    programs: {}, // { id: 'AAAA-MM-JJ' } programmes ajoutés
     theme: 'dark', // auto | dark | light
     dayStart: 0, // heure de début de journée (0-6)
     notify: false,
@@ -177,6 +182,7 @@ export function normalize(s) {
       journal: h.journal || {},
       identity: h.identity || '',
       mini: h.mini || {},
+      links: Array.isArray(h.links) ? h.links.filter((l) => l && typeof l.url === 'string' && /^https:\/\//.test(l.url)).slice(0, 4) : [],
     })),
     tasks: (s.tasks || []).map((t) => newTask({ ...t, id: t.id || uid(), subtasks: t.subtasks || [] })),
     routines: (s.routines || []).map((r) => newRoutine({ ...r, id: r.id || uid(), habitIds: Array.isArray(r.habitIds) ? r.habitIds : [] })),
