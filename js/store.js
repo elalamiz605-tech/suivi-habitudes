@@ -190,7 +190,7 @@ export function normalize(s) {
       mini: h.mini || {},
       links: Array.isArray(h.links) ? h.links.filter((l) => l && typeof l.url === 'string' && /^https:\/\//.test(l.url)).slice(0, 4) : [],
     })),
-    tasks: (s.tasks || []).map((t) => newTask({ ...t, id: typeof t.id === 'string' && t.id ? t.id : uid(), priority: [0, 1, 2, 3].includes(t.priority) ? t.priority : 1, subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] })),
+    tasks: (s.tasks || []).map((t) => newTask({ ...t, id: typeof t.id === 'string' && t.id ? t.id : uid(), priority: [0, 1, 2, 3].includes(t.priority) ? t.priority : 1, due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || '') ? t.due : '', subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] })),
     routines: (s.routines || []).map((r) => newRoutine({ ...r, id: r.id || uid(), habitIds: Array.isArray(r.habitIds) ? r.habitIds : [] })),
     challenges: Array.isArray(s.challenges) ? s.challenges.filter((c) => c && typeof c.id === 'string' && c.habitId) : [],
     profile: { ...base.profile, ...(s.profile || {}) },

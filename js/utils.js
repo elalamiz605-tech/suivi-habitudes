@@ -78,6 +78,7 @@ export const fmtMonth = (d) => cap(fMonth.format(d));
 export const fmtDateTime = (d) => fDateTime.format(d);
 
 export function relativeDue(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '') || isNaN(parseKey(key))) return '';
   const n = daysBetween(today(), parseKey(key));
   if (n === 0) return t('common.today');
   if (n === 1) return t('common.tomorrow');
