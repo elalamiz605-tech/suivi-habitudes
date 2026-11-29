@@ -64,9 +64,8 @@ function startScene() {
   if (scene) return;
   // Fond : vagues par défaut ; « organic » (formes organiques) via ?bg=organic ou le réglage mémorisé.
   const q = new URLSearchParams(location.search).get('bg');
-  if (q) { try { localStorage.setItem('momentum:bg', q); } catch (_) {} }
-  let bg = q; if (!bg) { try { bg = localStorage.getItem('momentum:bg'); } catch (_) {} }
-  (bg === 'organic' ? import('./organic.js').then((m) => m.createOrganic) : import('./scene.js').then((m) => m.createScene))
+  if (q === 'organic' || q === 'waves') { st().settings.bgStyle = q; S.save(); }
+  (st().settings.bgStyle === 'organic' ? import('./organic.js').then((m) => m.createOrganic) : import('./scene.js').then((m) => m.createScene))
     .then((createScene) => {
       scene = createScene(document.getElementById('bg3d'), { motion: st().settings.motion && !prefersReducedMotion(), theme: resolvedTheme() });
       scene.setRoute(route);
@@ -626,6 +625,7 @@ viewEl.addEventListener('input', (e) => {
 const settingHandlers = {
   name: (el) => { S.updateSettings({ name: el.value.trim() }); C.syncProfile(); },
   oneHand(el) { S.updateSettings({ oneHand: el.checked }); document.body.classList.toggle('one-hand', el.checked); },
+  bgStyle(el) { S.updateSettings({ bgStyle: el.value }); if (scene) { scene.setMotion(false); scene = null; } startScene(); },
   motion(el) {
     st().settings.motion = el.checked;
     S.save();

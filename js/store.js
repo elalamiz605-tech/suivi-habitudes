@@ -85,6 +85,7 @@ export function defaultSettings() {
     pro: { until: '', trialUsed: false, source: '', since: '', used: [] }, // Momentum Pro : date de fin, essai consommé, origine (trial|code|referral|stripe)
     referral: { code: '', count: 0, granted: 0 }, // parrainage : mon code, amis inscrits, mois déjà offerts
     oneHand: false, // mode une main : actions en bas, gestes
+    bgStyle: 'waves', // fond animé : waves (vagues) | organic (formes organiques)
     focus: { sessions: 0, minutes: 0, sound: '' }, // mode focus : sessions terminées, minutes, son d'ambiance
   };
 }

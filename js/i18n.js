@@ -1131,7 +1131,7 @@ addTranslations('en', { 'about.feedback': 'Send feedback', 'about.feedback_subje
 
 // ---------- Momentum Pro, parrainage, défis avec mise, story, import, mode une main, dictée ----------
 addTranslations('fr', {
-  'common.ok': 'OK',
+  'common.ok': 'OK', 'settings.bg_style': 'Fond animé', 'settings.bg_waves': 'Vagues', 'settings.bg_organic': 'Formes organiques',
   'pro.title': 'Momentum Pro', 'pro.needs': '« {feature} » fait partie de Momentum Pro.', 'pro.pitch': 'Synchronisation, coach IA, programmes, défis avec mise et plus. Essai gratuit de 7 jours, sans carte.',
   'pro.f_stake': 'Défis avec mise', 'pro.f_groups': 'Groupes et classements', 'pro.f_coach': 'Coach IA proactif', 'pro.f_rules': 'Habitudes « si… alors »', 'pro.f_sounds': 'Sons d’ambiance du mode focus', 'pro.f_voice_ai': 'Résumé IA du journal vocal', 'pro.f_programs': 'Tous les programmes inclus', 'pro.f_ai_review': 'Bilan rédigé par le coach IA',
   'pro.try': 'Essayer 7 jours gratuitement', 'pro.try_hint': 'Sans carte bancaire. À la fin, l’app reste gratuite.', 'pro.per_year': 'par an', 'pro.year_note': '-51 %', 'pro.per_month': 'par mois', 'pro.once': 'à vie',
@@ -1155,7 +1155,7 @@ addTranslations('fr', {
   'quick.nothing': 'Rien à cocher pour l’instant.', 'quick.done': '« {name} » cochée.',
 });
 addTranslations('es', {
-  'common.ok': 'OK',
+  'common.ok': 'OK', 'settings.bg_style': 'Fondo animado', 'settings.bg_waves': 'Olas', 'settings.bg_organic': 'Formas orgánicas',
   'pro.title': 'Momentum Pro', 'pro.needs': '«{feature}» forma parte de Momentum Pro.', 'pro.pitch': 'Sincronización, coach IA, programas, retos con apuesta y más. Prueba gratis de 7 días, sin tarjeta.',
   'pro.f_stake': 'Retos con apuesta', 'pro.f_groups': 'Grupos y clasificaciones', 'pro.f_coach': 'Coach IA proactivo', 'pro.f_rules': 'Hábitos «si… entonces»', 'pro.f_sounds': 'Sonidos de ambiente del modo foco', 'pro.f_voice_ai': 'Resumen IA del diario por voz', 'pro.f_programs': 'Todos los programas incluidos', 'pro.f_ai_review': 'Balance escrito por el coach IA',
   'pro.try': 'Probar 7 días gratis', 'pro.try_hint': 'Sin tarjeta. Al terminar, la app sigue siendo gratis.', 'pro.per_year': 'al año', 'pro.year_note': '-51 %', 'pro.per_month': 'al mes', 'pro.once': 'para siempre',
@@ -1179,7 +1179,7 @@ addTranslations('es', {
   'quick.nothing': 'Nada que marcar por ahora.', 'quick.done': '«{name}» marcado.',
 });
 addTranslations('en', {
-  'common.ok': 'OK',
+  'common.ok': 'OK', 'settings.bg_style': 'Animated background', 'settings.bg_waves': 'Waves', 'settings.bg_organic': 'Organic shapes',
   'pro.title': 'Momentum Pro', 'pro.needs': '"{feature}" is part of Momentum Pro.', 'pro.pitch': 'Sync, AI coach, programs, stake challenges and more. Free 7-day trial, no card.',
   'pro.f_stake': 'Stake challenges', 'pro.f_groups': 'Groups and leaderboards', 'pro.f_coach': 'Proactive AI coach', 'pro.f_rules': '"If… then" habits', 'pro.f_sounds': 'Focus mode ambient sounds', 'pro.f_voice_ai': 'AI summary of voice notes', 'pro.f_programs': 'All programs included', 'pro.f_ai_review': 'Weekly review written by the AI coach',
   'pro.try': 'Try 7 days for free', 'pro.try_hint': 'No card needed. Afterwards the app stays free.', 'pro.per_year': 'per year', 'pro.year_note': '-51%', 'pro.per_month': 'per month', 'pro.once': 'lifetime',

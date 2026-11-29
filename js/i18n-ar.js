@@ -170,7 +170,7 @@ export const AR = {
   'prg.sideproject.name': 'إطلاق مشروعك الجانبي', 'prg.sideproject.desc': 'شهران للتقدم كل يوم، والنشر كل أسبوع، والحديث مع مستخدمين حقيقيين.', 'prg.sideproject.ship': 'نشر تقدم', 'prg.sideproject.talkuser': 'الحديث مع مستخدم',
   'tpl.u_sessions': 'جلسات', 'aff.title': 'لمساعدتك', 'aff.note': 'روابط تسويق بالعمولة: عمولة صغيرة لـ Momentum دون تكلفة إضافية عليك',
   'about.feedback': 'إرسال رأيي', 'about.feedback_subject': 'رأيي', 'about.privacy': 'الخصوصية',
-  'common.ok': 'حسنًا',
+  'common.ok': 'حسنًا', 'settings.bg_style': 'الخلفية المتحركة', 'settings.bg_waves': 'أمواج', 'settings.bg_organic': 'أشكال عضوية',
   'pro.title': 'Momentum Pro', 'pro.needs': '«{feature}» جزء من Momentum Pro.', 'pro.pitch': 'مزامنة، مدرّب ذكي، برامج، تحديات برهان والمزيد. تجربة مجانية 7 أيام بدون بطاقة.',
   'pro.f_stake': 'تحديات برهان', 'pro.f_groups': 'مجموعات وترتيب', 'pro.f_coach': 'مدرّب ذكي استباقي', 'pro.f_rules': 'عادات «إذا… فـ»', 'pro.f_sounds': 'أصوات محيطة في وضع التركيز', 'pro.f_voice_ai': 'ملخص ذكي للمذكرة الصوتية', 'pro.f_programs': 'كل البرامج مشمولة', 'pro.f_ai_review': 'حصيلة يكتبها المدرّب الذكي',
   'pro.try': 'جرّب 7 أيام مجانًا', 'pro.try_hint': 'بدون بطاقة. بعدها يبقى التطبيق مجانيًا.', 'pro.per_year': 'سنويًا', 'pro.year_note': '-51٪', 'pro.per_month': 'شهريًا', 'pro.once': 'مدى الحياة',

@@ -743,6 +743,7 @@ export function viewSettings(s, ui = {}) {
         <label class="field grow"><span>${t('settings.theme')}</span><select data-setting="theme">${opt('auto', t('settings.theme_auto'), st.theme)}${opt('dark', t('settings.theme_dark'), st.theme)}${opt('light', t('settings.theme_light'), st.theme)}</select></label>
         <label class="field grow"><span>${icon('globe')}${t('settings.lang')}</span><select data-setting="lang">${LANGS.map((l) => opt(l.id, l.label, lang())).join('')}</select></label>
       </div>
+      <label class="field"><span>${t('settings.bg_style')}</span><select data-setting="bgStyle">${opt('waves', t('settings.bg_waves'), st.bgStyle || 'waves')}${opt('organic', t('settings.bg_organic'), st.bgStyle || 'waves')}</select></label>
       <label class="switch"><input type="checkbox" data-setting="motion" ${st.motion ? 'checked' : ''}><span class="track"></span><span>${t('settings.motion_label')}</span></label>
       <p class="muted">${t('settings.motion_hint')}</p>
       <label class="switch"><input type="checkbox" data-setting="oneHand" ${st.oneHand ? 'checked' : ''}><span class="track"></span><span>${t('settings.one_hand')}</span></label>
