@@ -6,6 +6,7 @@ import { TEMPLATES } from './forms.js';
 import { linksFor } from './affiliate.js';
 import { dateKey, today, addDays } from './utils.js';
 import { t } from './i18n.js';
+import { isPro } from './pro.js';
 
 /** Où obtenir un code : e-mail pré-rempli à l'auteur (objet = nom du programme). */
 export const CONTACT_EMAIL = 'elalamiz605@gmail.com';
@@ -46,7 +47,7 @@ export const PROGRAMS = [
 
 export const programById = (id) => PROGRAMS.find((p) => p.id === id);
 export const isFree = (p) => !p.price;
-export const isUnlocked = (p) => isFree(p) || (store.state.settings.unlocked || []).includes(p.id);
+export const isUnlocked = (p) => isFree(p) || isPro() || (store.state.settings.unlocked || []).includes(p.id);
 export const startedAt = (p) => (store.state.settings.programs || {})[p.id];
 
 async function sha256(text) {

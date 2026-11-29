@@ -1,7 +1,7 @@
 // Service worker Momentum : l'application fonctionne hors ligne.
 // Stratégie : réseau d'abord (toujours la dernière version quand on est connecté),
 // cache en secours (hors ligne). Les pages et fichiers de l'app sont pré-chargés.
-const VERSION = 'momentum-v30';
+const VERSION = 'momentum-v31';
 const SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL = [
   './css/styles.css',
   './js/main.js', './js/views.js', './js/forms.js', './js/logic.js', './js/store.js',
   './js/scene.js', './js/ui.js', './js/utils.js', './js/icons.js', './js/i18n.js',
-  './js/i18n-ar.js', './js/crypto.js', './privacy.html', './js/programs.js', './js/affiliate.js', './vendor/qrcode.js',
+  './js/i18n-ar.js', './js/crypto.js', './privacy.html', './js/programs.js', './js/affiliate.js', './vendor/qrcode.js', './js/pro.js', './js/challenges.js', './js/importers.js',
   './js/pwa.js', './js/reminders.js', './js/backup.js', './js/insights.js', './js/year.js', './js/coach.js', './js/cloud.js',
   './vendor/three.module.min.js',
   './assets/favicon.svg',
@@ -64,7 +64,8 @@ self.addEventListener('message', (e) => {
       badge: './assets/icons/icon-192.png',
       tag: m.tag || 'momentum',
       renotify: true,
-      data: { url: m.url || './app.html#/today' },
+      data: { url: m.url || './app.html#/today', habitId: m.habitId || '' },
+      actions: m.habitId ? [{ action: 'done', title: m.doneLabel || 'Fait ✓' }] : [],
     });
   } else if (m.type === 'skip-waiting') {
     self.skipWaiting();
@@ -81,13 +82,15 @@ self.addEventListener('push', (e) => {
     badge: './assets/icons/icon-192.png',
     tag: d.tag || 'momentum',
     renotify: true,
-    data: { url: d.url || './app.html#/today' },
+    data: { url: d.url || './app.html#/today', habitId: d.habitId || '' },
+    actions: d.habitId ? [{ action: 'done', title: d.doneLabel || 'Done ✓' }] : [],
   }));
 });
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data?.url || './app.html', self.registration.scope).href;
+  const d = e.notification.data || {};
+  const url = new URL(e.action === 'done' && d.habitId ? `./app.html?done=${encodeURIComponent(d.habitId)}#/today` : (d.url || './app.html'), self.registration.scope).href;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       const open = list.find((c) => c.url.startsWith(self.registration.scope));

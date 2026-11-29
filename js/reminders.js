@@ -22,7 +22,7 @@ export async function requestPermission() {
 }
 
 /** Affiche une notification (via le service worker si possible), sinon un toast. */
-export async function notify(title, body = '', { tag = 'momentum', url = './app.html#/today' } = {}) {
+export async function notify(title, body = '', { tag = 'momentum', url = './app.html#/today', habitId = '' } = {}) {
   if (permission() !== 'granted') {
     toast(`${title}${body ? ' · ' + body : ''}`, { timeout: 8000 });
     return;
@@ -30,7 +30,7 @@ export async function notify(title, body = '', { tag = 'momentum', url = './app.
   const reg = swRegistration() || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
   try {
     if (reg?.active) {
-      reg.active.postMessage({ type: 'notify', title, body, tag, url });
+      reg.active.postMessage({ type: 'notify', title, body, tag, url, habitId, doneLabel: t('remind.done_action') });
       return;
     }
     new Notification(title, { body, tag, icon: './assets/icons/icon-192.png' });
@@ -70,7 +70,7 @@ export function tick() {
       const id = `${k}|${h.id}|${time}`;
       if (inWindow(time) && !fired.has(id)) {
         remember(id);
-        notify(h.name, t('remind.body', { time }), { tag: `habit-${h.id}` });
+        notify(h.name, t('remind.body', { time }), { tag: `habit-${h.id}`, habitId: h.id });
       }
     }
   }

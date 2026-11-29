@@ -22,6 +22,7 @@
     { "src": "assets/apercu-stats.jpg", "sizes": "1440x900", "type": "image/jpeg", "form_factor": "wide", "label": "Statistics" }
   ],
   "shortcuts": [
+    { "name": "Check next habit", "short_name": "Check ✓", "url": "./app.html?quick=1#/today", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Today", "url": "./app.html#/today", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Habits", "url": "./app.html#/habits", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Tasks", "url": "./app.html#/tasks", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },

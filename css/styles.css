@@ -1223,3 +1223,50 @@ input.mono { font-family: var(--mono); letter-spacing: 0.06em; text-transform: u
 .pg-since .ic { width: 13px; height: 13px; color: var(--signal); }
 .chips a.chip { text-decoration: none; }
 .chips a.chip .ic { width: 12px; height: 12px; }
+
+/* ---------- Momentum Pro ---------- */
+.tag.pro { color: var(--signal); border-color: rgba(255, 91, 58, 0.4); background: var(--signal-soft); }
+.tag.ok { color: #7ed49a; border-color: rgba(126, 212, 154, 0.35); }
+.pro-feature { display: flex; align-items: center; gap: 8px; background: var(--signal-soft); border-radius: var(--r-sm); padding: 10px 12px; color: var(--text); }
+.pro-list { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; gap: 6px; color: var(--text-2); }
+.pro-list li { display: flex; align-items: center; gap: 8px; } .pro-list .ic { color: var(--signal); }
+.btn.wide { width: 100%; justify-content: center; }
+.center { text-align: center; } .small { font-size: 12.5px; }
+.pro-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.pro-plan { display: grid; gap: 2px; text-align: center; padding: 12px 8px; border: 1px solid var(--line-2); border-radius: var(--r); text-decoration: none; color: var(--text-2); }
+.pro-plan b { font-size: 20px; color: var(--text); } .pro-plan small { color: var(--signal); font-size: 11px; }
+.pro-plan.best { border-color: var(--signal); background: var(--signal-soft); }
+.pro-plan:hover { border-color: var(--text-3); }
+.ref-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.ref-code { font-family: var(--mono, ui-monospace, monospace); font-size: 18px; letter-spacing: 0.08em; background: var(--field); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 6px 12px; }
+.ref-progress { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 12.5px; }
+.ref-progress .bar { flex: 1; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--signal); border-radius: 3px; transition: width 0.4s var(--ease); }
+.btn .ic.lock { width: 12px; height: 12px; margin-left: 4px; opacity: 0.7; }
+
+/* ---------- Défis avec mise ---------- */
+.stake-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.stake-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--signal)); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; }
+.stake-card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stake-card.won { border-left-color: #7ed49a; } .stake-card.lost { border-left-color: var(--danger); }
+.stake-card .muted { margin: 0; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; font-size: 13.5px; }
+.radios label:has(input:checked) { border-color: var(--signal); background: var(--signal-soft); }
+.radios input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+/* ---------- Surcharge, dictée, mode une main ---------- */
+.banner.overload { align-items: flex-start; } .banner.overload div { display: grid; gap: 2px; flex: 1; } .banner.overload span { color: var(--text-2); font-size: 13px; }
+.btn.mic.on { border-color: var(--signal); color: var(--signal); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--signal-soft); } }
+.one-hand .habit-item { transition: transform 0.18s var(--ease), background 0.18s; touch-action: pan-y; }
+.one-hand .habit-item.swipe-right { background: rgba(126, 212, 154, 0.12); }
+.one-hand .habit-item.swipe-left { background: rgba(255, 123, 110, 0.1); }
+@media (max-width: 860px) {
+  .one-hand .page-head { flex-direction: column-reverse; align-items: stretch; }
+  .one-hand .page-head .head-actions { position: fixed; left: 12px; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 8px; }
+  .one-hand .page-head .head-actions .btn { flex: 1; justify-content: center; min-height: 46px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+  .one-hand .view { padding-bottom: 160px; }
+  .one-hand .habit-item .check { width: 48px; height: 48px; }
+}

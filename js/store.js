@@ -82,11 +82,15 @@ export function defaultSettings() {
     reviews: {}, // { 'AAAA-MM-JJ (lundi)': { ai: 'texte du coach' } }
     sync: { token: '', gistId: '', auto: false, lastAt: '' },
     cloud: { url: '', token: '', email: '', version: 0, auto: true, lastAt: '', key: '', totp: false }, // compte Momentum Cloud (optionnel) ; key = clé de chiffrement locale
+    pro: { until: '', trialUsed: false, source: '', since: '', used: [] }, // Momentum Pro : date de fin, essai consommé, origine (trial|code|referral|stripe)
+    referral: { code: '', count: 0, granted: 0 }, // parrainage : mon code, amis inscrits, mois déjà offerts
+    oneHand: false, // mode une main : actions en bas, gestes
+    focus: { sessions: 0, minutes: 0, sound: '' }, // mode focus : sessions terminées, minutes, son d'ambiance
   };
 }
 
 export function emptyState() {
-  return { version: 2, habits: [], tasks: [], routines: [], profile: { badges: [], perfectDays: [] }, settings: defaultSettings(), updatedAt: new Date().toISOString() };
+  return { version: 2, habits: [], tasks: [], routines: [], challenges: [], profile: { badges: [], perfectDays: [] }, settings: defaultSettings(), updatedAt: new Date().toISOString() };
 }
 
 // Générateur pseudo-aléatoire déterministe (même démo à chaque fois).
@@ -188,8 +192,9 @@ export function normalize(s) {
     })),
     tasks: (s.tasks || []).map((t) => newTask({ ...t, id: typeof t.id === 'string' && t.id ? t.id : uid(), priority: [0, 1, 2, 3].includes(t.priority) ? t.priority : 1, subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] })),
     routines: (s.routines || []).map((r) => newRoutine({ ...r, id: r.id || uid(), habitIds: Array.isArray(r.habitIds) ? r.habitIds : [] })),
+    challenges: Array.isArray(s.challenges) ? s.challenges.filter((c) => c && typeof c.id === 'string' && c.habitId) : [],
     profile: { ...base.profile, ...(s.profile || {}) },
-    settings: { ...def, ...(s.settings || {}), sync: { ...def.sync, ...((s.settings || {}).sync || {}) }, ai: { ...def.ai, ...((s.settings || {}).ai || {}) }, cloud: { ...def.cloud, ...((s.settings || {}).cloud || {}) }, reviews: (s.settings || {}).reviews || {} },
+    settings: { ...def, ...(s.settings || {}), sync: { ...def.sync, ...((s.settings || {}).sync || {}) }, ai: { ...def.ai, ...((s.settings || {}).ai || {}) }, cloud: { ...def.cloud, ...((s.settings || {}).cloud || {}) }, pro: { ...def.pro, ...((s.settings || {}).pro || {}) }, referral: { ...def.referral, ...((s.settings || {}).referral || {}) }, focus: { ...def.focus, ...((s.settings || {}).focus || {}) }, reviews: (s.settings || {}).reviews || {} },
     updatedAt: s.updatedAt || new Date().toISOString(),
     version: 2,
   };

@@ -7,6 +7,8 @@ import { toast } from './ui.js';
 import { t } from './i18n.js';
 import { notify } from './reminders.js';
 import { linksFor } from './affiliate.js';
+import * as Pro from './pro.js';
+import * as Ch from './challenges.js';
 
 const modal = () => document.getElementById('modal');
 
@@ -19,6 +21,9 @@ function open(html, onReady, cls = '') {
   m.showModal();
   form.querySelector('[autofocus]')?.focus();
 }
+
+/** Fenêtre générique (autres modules). */
+export const openSheet = (html, onReady, cls = '') => open(html, onReady, cls);
 
 const head = (title) => `
   <header class="modal-head"><h2>${title}</h2><button type="button" class="icon-btn" data-close aria-label="${t('common.close')}">${icon('x')}</button></header>`;
@@ -243,11 +248,14 @@ export function openJournalModal(h, key = dateKey(today())) {
         <div class="moods">${MOODS.map((m, i) => `<label class="mood" title="${t(`journal.mood.${i + 1}`)}"><input type="radio" name="mood" value="${i + 1}" ${j.mood === i + 1 ? 'checked' : ''}><span>${m}</span><small>${t(`journal.mood.${i + 1}`)}</small></label>`).join('')}</div>
       </fieldset>
       <label class="field"><span>${t('journal.note')}</span><textarea name="note" rows="3" maxlength="400" placeholder="${t('journal.note_ph')}" autofocus>${esc(j.note)}</textarea></label>
+      ${speechSupported() ? `<button type="button" class="btn sm mic" data-mic>${icon('mic')}<span>${t('journal.dictate')}</span></button>` : ''}
     </div>
     ${foot(false)}`,
   (form) => {
+    form.querySelector('[data-mic]')?.addEventListener('click', (e) => toggleDictation(e.currentTarget, form.note));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      stopDictation();
       setJournal(h, key, { mood: form.mood.value, note: form.note.value });
       modal().close();
       commit();
@@ -723,3 +731,82 @@ export function deleteTask(x) {
   commit();
   toast(t('tasks.deleted_toast', { title: x.title }), { action: { label: t('common.undo'), fn: undo } });
 }
+
+// ---------- Momentum Pro ----------
+
+export function openProModal(feature = '') {
+  const plans = [['year', Pro.PRO_PRICE.year, t('pro.per_year'), t('pro.year_note')], ['month', Pro.PRO_PRICE.month, t('pro.per_month'), ''], ['life', Pro.PRO_PRICE.life, t('pro.once'), '']];
+  open(`
+    ${head(`${icon('star')}${t('pro.title')}`)}
+    <div class="modal-body">
+      ${feature ? `<p class="pro-feature">${icon('lock')}${t('pro.needs', { feature: t(`pro.f_${feature}`) })}</p>` : ''}
+      <ul class="pro-list">${Pro.FEATURES.map((f) => `<li>${icon('check')}${t(`pro.f_${f}`)}</li>`).join('')}</ul>
+      ${Pro.canTrial() ? `<button type="button" class="btn primary wide" data-trial>${icon('zap')}${t('pro.try')}</button><p class="muted center small">${t('pro.try_hint')}</p>` : ''}
+      <div class="pro-plans">${plans.map(([id, price, per, note]) => `<a class="pro-plan ${id === 'year' ? 'best' : ''}" href="${Pro.buyLink(id)}" target="_blank" rel="noopener"><b>${price} €</b><span>${per}</span>${note ? `<small>${note}</small>` : ''}</a>`).join('')}</div>
+      <p class="muted small">${Pro.PAY_URL ? t('pro.pay_hint') : t('pro.pay_mail_hint')}</p>
+      <details class="more"><summary>${t('pro.have_code')}</summary>
+        <div class="field-row"><input name="code" class="mono grow" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PRO-XXXX-XXXX-XXXX"><button type="submit" class="btn">${icon('key')}${t('pro.activate')}</button></div>
+        <p class="form-error" data-error hidden></p>
+      </details>
+    </div>`,
+  (form) => {
+    form.querySelector('[data-trial]')?.addEventListener('click', () => { Pro.startTrial(); modal().close(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector('[data-error]');
+      if (await Pro.redeem(form.code.value)) { modal().close(); return; }
+      err.textContent = t('pro.bad_code'); err.hidden = false;
+    });
+  }, 'narrow');
+}
+
+// ---------- Défi avec mise ----------
+
+export function openChallengeModal(habit) {
+  const habits = store.state.habits.filter((h) => !h.archived && !Ch.forHabit(h.id));
+  if (!habits.length) { toast(t('stake.no_habit')); return; }
+  const h0 = habit && habits.includes(habit) ? habit : habits[0];
+  open(`
+    ${head(`${icon('coins')}${t('stake.start')}`)}
+    <div class="modal-body">
+      <p class="muted">${t('stake.intro')}</p>
+      <label class="field"><span>${t('stake.habit')}</span><select name="habit">${habits.map((h) => `<option value="${h.id}" ${h.id === h0.id ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select></label>
+      <fieldset class="field"><legend>${t('stake.duration')}</legend><div class="radios">${Ch.DURATIONS.map((d) => radio('days', d, t('stake.days_n', { n: d }), d === 30)).join('')}</div></fieldset>
+      <fieldset class="field"><legend>${t('stake.amount')}</legend><div class="radios">${Ch.STAKES.map((v) => radio('stake', v, v ? `${v} €` : t('stake.honor'), v === 10)).join('')}</div></fieldset>
+      <fieldset class="field"><legend>${t('stake.if_lost')}</legend><div class="radios">${radio('to', 'me', t('stake.to_momentum'), true)}${radio('to', 'charity', t('stake.to_charity'), false)}</div></fieldset>
+      <p class="muted small">${Ch.moneyReal() ? t('stake.pay_hint') : t('stake.honor_hint')}</p>
+      <p class="muted small">${t('stake.rule')}</p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn primary">${icon('coins')}${t('stake.go')}</button></footer>`,
+  (form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const c = Ch.create({ habitId: form.habit.value, days: Number(form.days.value), stake: Number(form.stake.value), to: form.to.value });
+      modal().close();
+      if (c) toast(t('stake.started', { name: store.state.habits.find((h) => h.id === c.habitId)?.name || '' }));
+    });
+  });
+}
+
+// ---------- Journal vocal (dictée, dans le navigateur) ----------
+
+const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+export const speechSupported = () => !!SR;
+let rec = null;
+
+function toggleDictation(btn, textarea) {
+  if (rec) { stopDictation(); btn.classList.remove('on'); btn.querySelector('span').textContent = t('journal.dictate'); return; }
+  rec = new SR();
+  rec.lang = { fr: 'fr-FR', es: 'es-ES', en: 'en-US', ar: 'ar-MA' }[document.documentElement.lang] || 'fr-FR';
+  rec.continuous = true; rec.interimResults = true;
+  const base = textarea.value ? textarea.value.replace(/\s+$/, '') + ' ' : '';
+  rec.onresult = (e) => {
+    let final = '', interim = '';
+    for (const r of e.results) (r.isFinal ? (final += r[0].transcript + ' ') : (interim += r[0].transcript));
+    textarea.value = (base + final + interim).slice(0, 400);
+  };
+  rec.onerror = () => { stopDictation(); btn.classList.remove('on'); btn.querySelector('span').textContent = t('journal.dictate'); toast(t('journal.mic_error')); };
+  rec.onend = () => { if (rec) { rec = null; btn.classList.remove('on'); btn.querySelector('span').textContent = t('journal.dictate'); } };
+  try { rec.start(); btn.classList.add('on'); btn.querySelector('span').textContent = t('journal.listening'); } catch (_) { rec = null; }
+}
+function stopDictation() { try { rec?.stop(); } catch (_) {} rec = null; }

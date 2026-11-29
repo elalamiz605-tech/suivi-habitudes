@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
-import { weeklyInsights, moodStats, weeklyReview, reviewWeek } from './insights.js';
+import { weeklyInsights, moodStats, weeklyReview, reviewWeek, overload } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
 import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn } from './cloud.js';
 import { installState } from './pwa.js';
@@ -10,6 +10,8 @@ import { permission as notifPermission, supported as notifSupported } from './re
 import { listSnapshots } from './backup.js';
 import { timer, TEMPLATES, TEMPLATE_CATS } from './forms.js';
 import { PROGRAMS, isFree, isUnlocked, startedAt, programName, programDesc } from './programs.js';
+import { isPro, isTrial, daysLeft, canTrial, buyLink } from './pro.js';
+import * as Ch from './challenges.js';
 import {
   esc, dateKey, today, addDays, addMonths, startOfMonth, startOfWeek, weekday, parseKey, fmtFull, fmtShort, fmtMonth, fmtDateTime, fmtClock,
   weekdays, weekdaysShort, pct, norm, relativeDue as relative,
@@ -213,6 +215,8 @@ export function viewToday(s, ui = {}) {
     ${metric({ label: t('today.tasks_todo'), value: `<b>${focus.length}</b>`, sub: overdue ? t('today.of_overdue', { n: overdue }) : '', tone: overdue ? 'warn' : '' })}
   </section>
 
+  ${overloadCard(s)}
+  ${challengeCards(s)}
   ${s.routines?.length ? routinesStrip(s, k) : ''}
 
   <section class="section">
@@ -409,6 +413,7 @@ export function viewHabit(s, ui = {}) {
     </div>
     <div class="head-actions">
       <button class="btn" data-action="edit-habit" data-id="${h.id}">${icon('edit')}${t('common.edit')}</button>
+      ${!h.archived && !Ch.forHabit(h.id) ? `<button class="btn" data-action="challenge-new" data-id="${h.id}">${icon('coins')}${t('stake.start')}${isPro() ? '' : icon('lock')}</button>` : ''}
       ${paused
         ? `<button class="btn" data-action="resume-habit" data-id="${h.id}">${icon('play')}${t('habits.resume')}</button>`
         : `<button class="btn ghost" data-action="pause-habit" data-id="${h.id}">${icon('pause')}${t('habits.pause')}</button>`}
@@ -740,6 +745,8 @@ export function viewSettings(s, ui = {}) {
       </div>
       <label class="switch"><input type="checkbox" data-setting="motion" ${st.motion ? 'checked' : ''}><span class="track"></span><span>${t('settings.motion_label')}</span></label>
       <p class="muted">${t('settings.motion_hint')}</p>
+      <label class="switch"><input type="checkbox" data-setting="oneHand" ${st.oneHand ? 'checked' : ''}><span class="track"></span><span>${t('settings.one_hand')}</span></label>
+      <p class="muted">${t('settings.one_hand_hint')}</p>
     </article>
 
     <article class="panel">
@@ -795,6 +802,8 @@ export function viewSettings(s, ui = {}) {
         : `<p class="muted">${t('settings.install_unsupported')}</p>`}
     </article>
 
+    ${proPanel(s, ui)}
+
     <article class="panel">
       <div class="panel-head"><h3>${icon('cloud')}${t('cloud.title')}</h3>${isSignedIn() ? `<span class="muted">${esc(st.cloud.email)}</span>` : ''}</div>
       ${isSignedIn() ? `
@@ -840,6 +849,7 @@ export function viewSettings(s, ui = {}) {
       <div class="btn-row">
         <button class="btn" data-action="export">${icon('download')}${t('settings.export')}</button>
         <label class="btn">${icon('upload')}${t('settings.import')}<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+        <label class="btn">${icon('download')}${t('settings.import_other')}<input type="file" id="import-other" accept=".csv,.json,.txt,text/csv,application/json" hidden></label>
         <button class="btn" data-action="share">${icon('share')}${t('settings.share')}</button>
         <button class="btn" data-action="export-csv">${icon('file')}${t('settings.csv')}</button>
       </div>
@@ -976,7 +986,7 @@ export function viewReview(s, ui = {}) {
       <h1>${t('review.title')}</h1>
       <p class="lead">${t('review.range', { from: fmtShort(w.start), to: fmtShort(w.end) })}${w.partial ? ` · ${t('review.partial')}` : ''}</p>
     </div>
-    <div class="head-actions"><a class="btn" href="#/stats">${icon('chart')}${t('nav.stats')}</a></div>
+    <div class="head-actions"><button class="btn primary" data-action="share-week">${icon('share')}${t('review.share')}</button><a class="btn" href="#/stats">${icon('chart')}${t('nav.stats')}</a></div>
   </header>
 
   <section class="band" aria-label="${t('stats.key')}">
@@ -1039,4 +1049,60 @@ export function viewWelcome(s, ui = {}) {
       <p class="ob-demo"><button class="link" data-action="ob-demo">${t('ob.demo')}${icon('chev-r')}</button></p>
     </div>
   </div>`;
+}
+
+// ---------- Momentum Pro + parrainage ----------
+
+export function proPanel(s, ui = {}) {
+  const r = s.settings.referral || {};
+  const until = s.settings.pro.until ? fmtShort(new Date(s.settings.pro.until)) : '';
+  return `
+    <article class="panel pro-panel">
+      <div class="panel-head"><h3>${icon('star')}${t('pro.title')}</h3>${isPro() ? `<span class="tag pro">${isTrial() ? t('pro.trial_tag', { n: daysLeft() }) : t('pro.active_tag')}</span>` : ''}</div>
+      ${isPro()
+        ? `<p class="muted">${t(isTrial() ? 'pro.trial_until' : 'pro.active_until', { date: until })}</p><div class="btn-row"><button class="btn sm" data-action="pro-open">${icon('key')}${t('pro.extend')}</button></div>`
+        : `<p class="muted">${t('pro.pitch')}</p><div class="btn-row">${canTrial() ? `<button class="btn sm primary" data-action="pro-trial">${icon('zap')}${t('pro.try')}</button>` : `<a class="btn sm primary" href="${buyLink('year')}" target="_blank" rel="noopener">${icon('star')}${t('pro.subscribe')}</a>`}<button class="btn sm ghost" data-action="pro-open">${t('pro.see_plans')}</button></div>`}
+      <div class="panel-head" style="margin-top:14px"><h3>${icon('gift')}${t('ref.title')}</h3></div>
+      <p class="muted">${t('ref.rule')}</p>
+      ${isSignedIn() ? `
+        <div class="ref-row"><code class="ref-code">${esc(r.code || '…')}</code><button class="btn sm" data-action="ref-copy" ${r.code ? '' : 'disabled'}>${icon('copy')}${t('common.copy')}</button><button class="btn sm ghost" data-action="ref-share" ${r.code ? '' : 'disabled'}>${icon('share')}${t('ref.share')}</button></div>
+        <div class="ref-progress"><div class="bar"><i style="width:${Math.min(100, ((r.count || 0) % 5) / 5 * 100)}%"></i></div><span>${t('ref.progress', { n: (r.count || 0) % 5, total: r.count || 0 })}</span></div>`
+        : `<p class="muted small">${t('ref.need_account')}</p>`}
+    </article>`;
+}
+
+// ---------- Défis avec mise ----------
+
+export function challengeCards(s) {
+  const list = Ch.all().filter((c) => c.status === 'active' || !c.seen);
+  if (!list.length) return '';
+  return `<section class="section" aria-label="${t('stake.title')}"><div class="section-head"><h2>${t('stake.title')}</h2></div><div class="stake-cards">${list.map((c) => challengeCard(c)).join('')}</div></section>`;
+}
+
+function challengeCard(c) {
+  const p = Ch.progress(c);
+  const h = p.h;
+  if (!h) return '';
+  const money = c.stake ? `${c.stake} €` : t('stake.no_money');
+  if (c.status !== 'active') {
+    const won = c.status === 'won';
+    return `<article class="stake-card ${won ? 'won' : 'lost'}"><div class="row"><b>${esc(h.name)}</b><span class="tag">${t(won ? 'stake.won_tag' : c.status === 'lost' ? 'stake.lost_tag' : 'stake.quit_tag')}</span></div>
+      <p class="muted">${won ? t(c.stake ? 'stake.won_text' : 'stake.won_text_free', { amount: Ch.refund(c) }) : c.status === 'lost' ? t(c.stake ? 'stake.lost_text' : 'stake.lost_text_free', { amount: c.stake }) : t('stake.quit_text')}</p>
+      <div class="btn-row"><button class="btn sm" data-action="challenge-dismiss" data-id="${c.id}">${icon('check')}${t('common.ok')}</button></div></article>`;
+  }
+  return `<article class="stake-card" style="--c:${h.color}">
+    <div class="row"><b>${esc(h.name)}</b><span class="tag">${t('stake.day', { n: p.day, total: c.days })}</span></div>
+    <div class="bar"><i style="width:${Math.round(p.ratio * 100)}%"></i></div>
+    <p class="muted small">${t('stake.status', { kept: p.kept, missed: p.missed, jokers: c.jokers })}${c.stake ? ` · ${t('stake.at_stake', { amount: money })}` : ` · ${t('stake.no_money')}`}</p>
+    <div class="btn-row">
+      ${p.due && !p.done ? `<button class="btn sm primary" data-action="check" data-id="${h.id}">${icon('check')}${t('stake.keep_today')}</button>` : p.done ? `<span class="tag ok">${icon('check')}${t('stake.kept_today')}</span>` : ''}
+      ${c.jokers > 0 && p.missed ? `<button class="btn sm" data-action="challenge-joker" data-id="${c.id}">${t('stake.use_joker')}</button>` : ''}
+      <button class="btn sm ghost" data-action="challenge-quit" data-id="${c.id}">${t('stake.quit')}</button>
+    </div></article>`;
+}
+
+export function overloadCard(s) {
+  const o = overload(s);
+  if (!o || s.settings.overloadDismissed === dateKey(today())) return '';
+  return `<div class="banner overload">${icon('alert')}<div><b>${t('overload.title', { rate: pct(o.rate), n: o.count })}</b><span>${t('overload.text', { names: o.weak.map((h) => h.name).join(', '), after: pct(o.after) })}</span></div><button class="btn sm primary" data-action="overload-pause" data-ids="${o.weak.map((h) => h.id).join(',')}">${icon('pause')}${t('overload.pause')}</button><button class="icon-btn sm" data-action="overload-dismiss" aria-label="${t('today.later')}">${icon('x')}</button></div>`;
 }

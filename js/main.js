@@ -14,7 +14,11 @@ import { writeReview } from './coach.js';
 import * as C from './cloud.js';
 import * as P from './programs.js';
 import { linksFor } from './affiliate.js';
-import { dateKey, today, norm, esc, prefersReducedMotion, fmtClock, fmtFull } from './utils.js';
+import * as Pro from './pro.js';
+import * as Ch from './challenges.js';
+import * as Imp from './importers.js';
+import { weeklyReview } from './insights.js';
+import { dateKey, today, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
 
 const NAV = [
   { id: 'today', key: 'nav.today', ic: 'sun' },
@@ -95,6 +99,8 @@ function renderNav() {
 
 function render() {
   const s = st();
+  updateBadge();
+  for (const c of Ch.evaluate()) toast(t(c.status === 'won' ? 'stake.won_toast' : c.status === 'lost' ? 'stake.lost_toast' : 'stake.quit_text', { name: S.findHabit(c.habitId)?.name || '' }));
   viewEl.classList.toggle('enter', entering);
   const onboarding = V.needsOnboarding(s);
   document.body.classList.toggle('onboarding', onboarding);
@@ -110,7 +116,7 @@ function render() {
   if (route === 'year') mountYear();
   else unmountYear();
   if ((route === 'today' || route === 'settings') && C.isSignedIn()) refreshBuddies();
-  if (route === 'settings' && C.isSignedIn() && !ui.sessions) refreshSessions();
+  if (route === 'settings' && C.isSignedIn() && !ui.sessions) { refreshSessions(); C.refreshReferral().then((r) => { if (r && route === 'settings') render(); }).catch(() => {}); }
   if (!C.isSignedIn()) ui.sessions = null;
   if (route === 'review' && s.settings.lastReviewWeek !== reviewWeek().key) { s.settings.lastReviewWeek = reviewWeek().key; S.save(); }
 }
@@ -135,6 +141,86 @@ function unmountYear() {
 }
 
 /** Image à partager : la scène 3D + le titre et les chiffres, au format carré. */
+/** Image « story » 1080×1920 du bilan de la semaine, à partager. */
+async function shareWeek() {
+  const s = st();
+  const r = weeklyReview(s);
+  const W = 1080, H = 1920;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1c1530'); bg.addColorStop(0.55, '#090a0c'); bg.addColorStop(1, '#2a1a1a');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { g.strokeStyle = `rgba(255,91,58,${0.05 + i * 0.015})`; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 8) { const y = 1150 + i * 60 + Math.sin(x / 140 + i) * 40; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  g.fillStyle = '#9a9cab'; g.font = '500 34px "Martian Mono", ui-monospace, monospace';
+  g.fillText(t('review.story_eyebrow', { from: fmtShort(r.week.start), to: fmtShort(r.week.end) }).toUpperCase(), 80, 220);
+  const done = r.rows.reduce((n, x) => n + x.ok, 0), req = r.rows.reduce((n, x) => n + x.req, 0);
+  g.fillStyle = '#f4f4f8'; g.font = '700 220px "Host Grotesk", system-ui, sans-serif'; g.fillText(String(done), 80, 480);
+  const w = g.measureText(String(done)).width;
+  g.fillStyle = '#9a9cab'; g.font = '500 80px "Host Grotesk", system-ui, sans-serif'; g.fillText(`/${req}`, 90 + w, 480);
+  g.fillStyle = '#f4f4f8'; g.font = '600 64px "Host Grotesk", system-ui, sans-serif'; g.fillText(t('review.story_kept'), 80, 580);
+  const best = r.rows.map((x) => x.streak).sort((a, b) => b - a)[0] || 0;
+  const lines = [t('review.story_streak', { n: best }), t('review.story_perfect', { n: r.perfect }), r.cur !== null && r.prev !== null ? t('review.story_trend', { n: (r.cur >= r.prev ? '+' : '') + Math.round((r.cur - r.prev) * 100) }) : '', t('review.story_tasks', { n: r.tasksDone })].filter(Boolean);
+  g.font = '400 46px "Host Grotesk", system-ui, sans-serif'; g.fillStyle = '#d6d8de';
+  lines.forEach((l, i) => g.fillText(l, 80, 720 + i * 78));
+  const top = r.rows.slice(0, 4);
+  top.forEach((x, i) => {
+    const y = 1080 + i * 110;
+    g.fillStyle = x.h.color; g.beginPath(); g.arc(104, y - 14, 14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f4f4f8'; g.font = '500 44px "Host Grotesk", system-ui, sans-serif'; g.fillText(x.h.name.slice(0, 26), 150, y);
+    g.fillStyle = '#9a9cab'; g.textAlign = 'right'; g.fillText(`${x.ok}/${x.req}`, W - 80, y); g.textAlign = 'left';
+  });
+  g.fillStyle = '#ff7a59'; g.font = '500 34px "Martian Mono", ui-monospace, monospace'; g.fillText('momentum · never miss twice', 80, H - 120);
+  g.fillStyle = '#7b6cff'; g.textAlign = 'right'; g.font = '500 30px "Host Grotesk", system-ui, sans-serif'; g.fillText('elalamiz605-tech.github.io/suivi-habitudes', W - 80, H - 120); g.textAlign = 'left';
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  const file = new File([blob], `momentum-semaine-${r.week.key}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Momentum' }); return; } catch (_) { /* annulé */ } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(t('review.story_saved'));
+}
+
+// ---------- Mode une main : glisser une habitude pour la cocher (droite) ou la passer (gauche) ----------
+
+let swipe = null;
+viewEl.addEventListener('touchstart', (e) => {
+  if (!st().settings.oneHand) return;
+  const item = e.target.closest('.habit-item'); if (!item || e.touches.length !== 1) return;
+  swipe = { item, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
+}, { passive: true });
+viewEl.addEventListener('touchmove', (e) => {
+  if (!swipe) return;
+  const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+  if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { swipe.item.style.transform = ''; swipe = null; return; }
+  swipe.dx = dx; swipe.item.style.transform = `translateX(${Math.max(-90, Math.min(90, dx))}px)`;
+  swipe.item.classList.toggle('swipe-right', dx > 50); swipe.item.classList.toggle('swipe-left', dx < -50);
+}, { passive: true });
+viewEl.addEventListener('touchend', () => {
+  if (!swipe) return;
+  const { item, dx } = swipe; swipe = null;
+  item.style.transform = ''; item.classList.remove('swipe-right', 'swipe-left');
+  const btn = dx > 70 ? item.querySelector('[data-action=check],[data-action=inc]') : dx < -70 ? item.querySelector('[data-action=skip]') : null;
+  if (btn) { if (navigator.vibrate) navigator.vibrate(12); btn.click(); }
+});
+
+// ---------- Raccourcis d'icône et notifications : ?quick=1 coche la prochaine habitude, ?done=<id> coche celle-ci ----------
+
+function handleLaunchParams() {
+  const q = new URLSearchParams(location.search);
+  if (q.has('ref')) { try { localStorage.setItem('momentum:ref', q.get('ref').toUpperCase().slice(0, 8)); } catch (_) {} toast(t('ref.captured')); }
+  if (!q.has('quick') && !q.has('done')) { if (q.has('ref')) history.replaceState(null, '', location.pathname + location.hash); return; }
+  history.replaceState(null, '', location.pathname + location.hash);
+  const k = dateKey(today());
+  const h = q.has('done') ? S.findHabit(q.get('done')) : st().habits.filter((x) => !x.archived && L.isDueToday(x) && !L.isDone(x, k)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))[0];
+  if (!h) { toast(t('quick.nothing')); return; }
+  if (!L.isDone(h, k)) { setDay(h, k, h.target); toast(t('quick.done', { name: h.name })); }
+}
+
+/** Badge sur l'icône de l'app : nombre d'habitudes restantes aujourd'hui. */
+function updateBadge() {
+  if (!('setAppBadge' in navigator)) return;
+  const left = st().habits.filter((h) => !h.archived && L.isDueToday(h) && !L.isDone(h, dateKey(today()))).length;
+  (left ? navigator.setAppBadge(left) : navigator.clearAppBadge()).catch(() => {});
+}
+
 async function shareYear() {
   if (!year) return;
   const s = st();
@@ -327,6 +413,7 @@ const actions = {
     toast(t('ob.demo_loaded'));
   },
   async 'ai-review'() {
+    if (!Pro.require('ai_review')) return;
     ui.aiBusy = true; ui.aiError = '';
     render();
     try { await writeReview({ force: true }); } catch (e) { ui.aiError = e.message; }
@@ -334,6 +421,21 @@ const actions = {
     render();
   },
   'share-year': () => shareYear(),
+  'pro-open': () => F.openProModal(),
+  'share-week': () => shareWeek(),
+  'overload-pause'(el) { for (const id of el.dataset.ids.split(',')) { const h = S.findHabit(id); if (h) S.pauseHabit(h); } st().settings.overloadDismissed = dateKey(today()); S.commit(); toast(t('overload.paused')); },
+  'overload-dismiss'() { st().settings.overloadDismissed = dateKey(today()); S.commit(); },
+  'challenge-new'(el) { if (!Pro.require('stake')) return; F.openChallengeModal(S.findHabit(el.dataset.id)); },
+  'challenge-joker'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.useJoker(c); },
+  'challenge-quit'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c && confirm(t('stake.quit_confirm'))) Ch.quit(c); },
+  'challenge-dismiss'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.dismiss(c); },
+  'pro-trial': () => { Pro.startTrial(); },
+  async 'ref-copy'() { const c = st().settings.referral.code; try { await navigator.clipboard.writeText(c); toast(t('common.copied')); } catch (_) { toast(c); } },
+  async 'ref-share'() {
+    const c = st().settings.referral.code;
+    const text = t('ref.share_text', { code: c, url: 'https://elalamiz605-tech.github.io/suivi-habitudes/?ref=' + c });
+    if (navigator.share) { try { await navigator.share({ title: 'Momentum', text }); } catch (_) { /* annulé */ } } else { try { await navigator.clipboard.writeText(text); toast(t('common.copied')); } catch (_) { toast(text); } }
+  },
   'year-stage'(el) {
     ui.yearStage = Number(el.dataset.stage);
     year?.setStage(ui.yearStage);
@@ -519,6 +621,7 @@ viewEl.addEventListener('input', (e) => {
 
 const settingHandlers = {
   name: (el) => { S.updateSettings({ name: el.value.trim() }); C.syncProfile(); },
+  oneHand(el) { S.updateSettings({ oneHand: el.checked }); document.body.classList.toggle('one-hand', el.checked); },
   motion(el) {
     st().settings.motion = el.checked;
     S.save();
@@ -600,6 +703,16 @@ viewEl.addEventListener('change', (e) => {
   } else if (el.id === 'import-file') {
     B.importFile(el.files[0]);
     el.value = '';
+  } else if (el.id === 'import-other') {
+    const f = el.files[0]; el.value = '';
+    if (!f) return;
+    f.text().then((text) => {
+      let parsed; try { parsed = Imp.parse(text, f.name); } catch (_) { parsed = { habits: [] }; }
+      if (!parsed.habits.length) { toast(t('import.nothing')); return; }
+      if (!confirm(t('import.confirm', { n: parsed.habits.length, app: parsed.app }))) return;
+      const r = Imp.apply(parsed);
+      toast(t('import.done', { added: r.added, merged: r.merged, days: r.days }));
+    });
   }
 });
 
@@ -681,6 +794,7 @@ async function refreshBuddies(fresh = false) {
 }
 
 // Session révoquée ou expirée : l'interface repasse en mode déconnecté
+document.addEventListener('pro-needed', (e) => F.openProModal(e.detail?.feature || ''));
 document.addEventListener('cloud-signed-out', () => { ui.buddies = []; ui.sessions = null; ui.pushOn = false; render(); });
 
 // Minuteur : la bannière se met à jour sans redessiner la page
@@ -850,6 +964,8 @@ if (V.needsOnboarding(st()) && !st().settings.onboarded && !sessionStorage.getIt
 }
 
 applyTheme();
+document.body.classList.toggle('one-hand', !!st().settings.oneHand);
+handleLaunchParams();
 checkRewards(true);
 render();
 splash();

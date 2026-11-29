@@ -6,6 +6,7 @@ import * as X from './crypto.js';
 import { dateKey, today, addDays } from './utils.js';
 import { t } from './i18n.js';
 import { toast } from './ui.js';
+import { grant as grantPro } from './pro.js';
 
 export const DEFAULT_URL = 'https://momentum-cloud.onrender.com';
 const cloud = () => store.state.settings.cloud;
@@ -56,8 +57,11 @@ function messageFor(code, status, data) {
 
 export async function register(email, password) {
   const s = store.state.settings;
-  const res = await api('/auth/register', { method: 'POST', body: { email, password, name: s.name, lang: s.lang }, auth: false });
-  await startSession({ token: res.token, email: res.user.email, totp: false }, async () => {
+  let ref = '';
+  try { ref = localStorage.getItem('momentum:ref') || ''; } catch (_) {}
+  const res = await api('/auth/register', { method: 'POST', body: { email, password, name: s.name, lang: s.lang, ...(ref ? { ref } : {}) }, auth: false });
+  if (res.referred) { try { localStorage.removeItem('momentum:ref'); } catch (_) {} }
+  await startSession({ token: res.token, email: res.user.email, totp: false, since: new Date().toISOString() }, async () => {
     try { await createKeys(password, res.recoveryCode); } catch (e) { console.warn('Chiffrement non activé :', e); toast(t('e2e.setup_failed')); }
   });
   return res.recoveryCode || '';
@@ -225,6 +229,7 @@ async function afterSignIn() {
   const local = store.state;
   // Des données locales « qui comptent » : au moins une validation ou une tâche.
   const localHasWork = local.habits.some((h) => Object.keys(h.log || {}).length) || local.tasks.length > 0;
+  refreshReferral().catch(() => {});
   if (remote && (!localHasWork || confirm(t('cloud.use_remote_confirm')))) applyRemote(remote);
   else {
     if (remote) { cloud().version = remote.version; save(); } // on écrase en connaissance de cause, à partir de la bonne version
@@ -389,4 +394,27 @@ export function syncProfile() {
     const { name, lang } = store.state.settings;
     api('/me', { method: 'PATCH', body: { name: String(name || '').slice(0, 30), lang } }).catch(() => {});
   }, 1500);
+}
+
+// ---------- Parrainage et droits Pro (le serveur fait foi pour les jours gagnés) ----------
+
+export async function refreshReferral() {
+  if (!isSignedIn()) return null;
+  const r = await api('/me/referral');
+  const ref = store.state.settings.referral;
+  const changed = ref.code !== r.code || ref.count !== r.count;
+  Object.assign(ref, { code: r.code, count: r.count });
+  applyServerPro(r.proUntil);
+  if (changed) save();
+  return r;
+}
+
+/** Si le serveur connaît une date Pro plus lointaine (parrainage, achat), on l'adopte. */
+function applyServerPro(proUntil) {
+  if (!proUntil) return;
+  const pro = store.state.settings.pro;
+  if (!pro.until || proUntil > pro.until) {
+    const days = Math.ceil((new Date(proUntil).getTime() - Math.max(Date.now(), new Date(pro.until || 0).getTime())) / 864e5);
+    if (days > 0) { grantPro(days, 'referral'); toast(t('pro.granted', { days })); }
+  }
 }

@@ -1,6 +1,6 @@
 // Analyse hebdomadaire : des phrases concrètes tirées des données.
 import * as L from './logic.js';
-import { store, commit } from './store.js';
+import { store, commit, isPaused } from './store.js';
 import { dateKey, addDays, today, startOfWeek, weekday, weekdayLong, fmtShort } from './utils.js';
 import { t } from './i18n.js';
 import { toast } from './ui.js';
@@ -218,4 +218,17 @@ export function reviewSummary(s) {
   const notes = s.habits.flatMap((h) => Object.entries(h.journal).filter(([k, j]) => k >= r.week.key && j.note).map(([k, j]) => `${k} ${h.name} : ${j.note}`));
   if (notes.length) lines.push('Notes de la semaine : ' + notes.slice(0, 8).join(' | '));
   return lines.join('\n');
+}
+
+/** Surcharge : trop d'habitudes et une réussite qui s'effondre → proposer de mettre les plus faibles en pause. */
+export function overload(s) {
+  const habits = s.habits.filter((h) => !h.archived && !isPaused(h));
+  if (habits.length < 5) return null;
+  const rate = L.overallRate(habits, 14);
+  if (rate === null || rate >= 0.6) return null;
+  const weak = habits.map((h) => ({ h, r: L.completionRate(h, 14), req: L.rateParts(h, 14).req })).filter((x) => x.r !== null && x.req >= 5).sort((a, b) => a.r - b.r).slice(0, 2);
+  if (!weak.length) return null;
+  const rest = habits.filter((h) => !weak.some((w) => w.h === h));
+  const after = L.overallRate(rest, 14);
+  return { rate, after, weak: weak.map((x) => x.h), count: habits.length };
 }
