@@ -876,7 +876,10 @@ export function viewSettings(s, ui = {}) {
       ${snaps.length ? `<ul class="snaps">${snaps.map((x) => `<li><span>${t('settings.snapshot_line', { date: fmtShort(parseKey(x.date)), habits: x.habits, tasks: x.tasks })}</span><button class="btn sm" data-action="snapshot-restore" data-date="${x.date}">${t('settings.snapshot_restore')}</button></li>`).join('')}</ul>` : `<p class="muted">${t('settings.snapshot_none')}</p>`}
     </article>
 
-    <article class="panel">
+    <article class="panel advanced">
+      <details class="more">
+        <summary>${icon('sliders')}<span>${t('settings.advanced')}</span><small>${t('settings.advanced_hint')}</small></summary>
+        <div class="adv-section">
       <div class="panel-head"><h3>${icon('cloud')}${t('settings.sync')}</h3></div>
       <p class="muted">${t('settings.sync_hint')}</p>
       <label class="field"><span>${t('settings.sync_token')}</span><input type="password" data-setting="syncToken" value="${esc(st.sync.token)}" placeholder="${t('settings.sync_token_ph')}" autocomplete="off"></label>
@@ -886,13 +889,14 @@ export function viewSettings(s, ui = {}) {
         <button class="btn" data-action="sync-pull">${icon('download')}${t('settings.sync_pull')}</button>
       </div>
       <p class="muted">${st.sync.lastAt ? t('settings.sync_last', { date: fmtDateTime(new Date(st.sync.lastAt)) }) : t('settings.sync_never')}</p>
-    </article>
-
-    <article class="panel">
+        </div>
+        <div class="adv-section">
       <div class="panel-head"><h3>${icon('sparkle')}${t('settings.coach')}</h3></div>
       <p class="muted">${t('settings.coach_hint')}</p>
       <label class="field"><span>${t('settings.coach_key')}</span><input type="password" data-setting="aiKey" value="${esc(st.ai.key)}" placeholder="sk-ant-…" autocomplete="off"></label>
       <p class="muted">${t('settings.coach_privacy')}</p>
+        </div>
+      </details>
     </article>
 
     <article class="panel">
@@ -906,13 +910,16 @@ export function viewSettings(s, ui = {}) {
       </ul>
     </article>
 
-    <article class="panel">
-      <div class="panel-head"><h3>${icon('info')}${t('settings.about')}</h3><span class="muted">${t('settings.version', { v: APP_VERSION })}</span></div>
+    <article class="panel about">
+      <div class="about-brand"><span class="about-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3.5"/><path d="M16 5.5a10.5 10.5 0 1 1-10 13.7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span><div><b>Momentum</b><small>${t('settings.version', { v: APP_VERSION })} · ${t('about.tagline')}</small></div></div>
       <p class="muted">${t('settings.about_text')}</p>
-      <div class="btn-row">
-        <a class="btn" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a>
-        <a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">${icon('lock')}${t('about.privacy')}</a>
-        <a class="btn ghost" href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">GitHub${icon('external')}</a>
+      <ul class="about-facts"><li>${icon('lock')}${t('about.fact_privacy')}</li><li>${icon('globe')}${t('about.fact_open')}</li><li>${icon('phone')}${t('about.fact_offline')}</li></ul>
+      <div class="about-maker"><span class="avatar">Z</span><div><b>Ziad El Alami</b><small>${t('about.maker_role')}</small></div><a class="btn sm" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a></div>
+      <div class="about-links">
+        <a href="privacy.html" target="_blank" rel="noopener">${icon('lock')}${t('about.privacy')}</a>
+        <a href="https://github.com/elalamiz605-tech/momentum-cloud/blob/main/SECURITY.md" target="_blank" rel="noopener">${icon('alert')}${t('about.security')}</a>
+        <a href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">${icon('external')}${t('about.source')}</a>
+        <a href="index.html" target="_blank" rel="noopener">${icon('globe')}${t('about.website')}</a>
       </div>
     </article>
   </section>`;
