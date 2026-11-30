@@ -439,6 +439,10 @@ const actions = {
   'challenge-dismiss'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.dismiss(c); },
   'pro-trial': () => { Pro.startTrial(); },
   async 'ref-copy'() { const c = st().settings.referral.code; try { await navigator.clipboard.writeText(c); toast(t('common.copied')); } catch (_) { toast(c); } },
+  async 'app-share'() {
+    const text = t('about.share_text', { url: 'https://elalamiz605-tech.github.io/suivi-habitudes/' });
+    if (navigator.share) { try { await navigator.share({ title: 'Momentum', text }); } catch (_) { /* annulé */ } } else { try { await navigator.clipboard.writeText(text); toast(t('common.copied')); } catch (_) { toast(text); } }
+  },
   async 'ref-share'() {
     const c = st().settings.referral.code;
     const text = t('ref.share_text', { code: c, url: 'https://elalamiz605-tech.github.io/suivi-habitudes/?ref=' + c });

@@ -914,8 +914,17 @@ export function viewSettings(s, ui = {}) {
       <div class="about-brand"><span class="about-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3.5"/><path d="M16 5.5a10.5 10.5 0 1 1-10 13.7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span><div><b>Momentum</b><small>${t('settings.version', { v: APP_VERSION })} · ${t('about.tagline')}</small></div></div>
       <p class="muted">${t('settings.about_text')}</p>
       <ul class="about-facts"><li>${icon('lock')}${t('about.fact_privacy')}</li><li>${icon('globe')}${t('about.fact_open')}</li><li>${icon('phone')}${t('about.fact_offline')}</li></ul>
-      <div class="about-maker"><span class="avatar">Z</span><div><b>Ziad El Alami</b><small>${t('about.maker_role')}</small></div><a class="btn sm" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a></div>
+      <div class="about-maker">
+        <span class="avatar">Z</span>
+        <div><b>ZIAD EL ALAMI</b><small>${t('about.maker_role')} · ${t('about.made')}</small></div>
+        <div class="about-actions">
+          <a class="btn sm" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a>
+          <button class="btn sm" data-action="app-share">${icon('share')}${t('about.share')}</button>
+          <a class="btn sm ghost" href="https://github.com/elalamiz605-tech" target="_blank" rel="noopener">${icon('user')}${t('about.follow')}</a>
+        </div>
+      </div>
       <div class="about-links">
+        <a href="https://github.com/elalamiz605-tech/suivi-habitudes/commits/main" target="_blank" rel="noopener">${icon('sparkle')}${t('about.whatsnew')}</a>
         <a href="privacy.html" target="_blank" rel="noopener">${icon('lock')}${t('about.privacy')}</a>
         <a href="https://github.com/elalamiz605-tech/momentum-cloud/blob/main/SECURITY.md" target="_blank" rel="noopener">${icon('alert')}${t('about.security')}</a>
         <a href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">${icon('external')}${t('about.source')}</a>

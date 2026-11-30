@@ -1301,5 +1301,6 @@ input.mono { font-family: var(--mono); letter-spacing: 0.06em; text-transform: u
 .about-facts li { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 13.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; } .about-facts .ic { color: var(--signal); flex: none; }
 .about-maker { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); flex-wrap: wrap; }
 .about-maker .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #7b6cff, #ff7a59); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
-.about-maker > div { flex: 1; min-width: 140px; } .about-maker b { display: block; } .about-maker small { color: var(--text-3); }
+.about-maker > div { flex: 1; min-width: 140px; } .about-maker b { display: block; text-transform: uppercase; letter-spacing: .09em; font-size: 14px; } .about-maker small { color: var(--text-3); }
+.about-actions { display: flex; flex-wrap: wrap; gap: 6px; } .about-actions .btn.ghost { background: transparent; }
 .about-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; } .about-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; } .about-links a:hover { color: var(--text); } .about-links .ic { width: 14px; height: 14px; }
