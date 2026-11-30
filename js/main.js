@@ -104,6 +104,7 @@ function renderNav() {
 function render() {
   const s = st();
   updateBadge();
+  { const prog = L.todayProgress(s.habits.filter((h) => !h.archived)); if (prog.total && prog.done === prog.total) Scratch.offer('day', dateKey(today())); }
   for (const c of Ch.evaluate()) toast(t(c.status === 'won' ? 'stake.won_toast' : c.status === 'lost' ? 'stake.lost_toast' : 'stake.quit_text', { name: S.findHabit(c.habitId)?.name || '' }));
   viewEl.classList.toggle('enter', entering);
   const onboarding = V.needsOnboarding(s);
