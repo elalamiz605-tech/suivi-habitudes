@@ -4,7 +4,7 @@ import { store, save, commit } from './store.js';
 import { t } from './i18n.js';
 import { toast } from './ui.js';
 
-export const PRO_PRICE = { month: 4.99, year: 29, life: 24 };
+export const PRO_PRICE = { month: 4.99, year: 29, life: 59 };
 /** Lien de paiement (Stripe via WordPress.com). Tant qu'il est vide, le bouton écrit à l'auteur. */
 export const PAY_URL = '';
 export const CONTACT = 'elalamiz605@gmail.com';
