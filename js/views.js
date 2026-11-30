@@ -915,7 +915,7 @@ export function viewSettings(s, ui = {}) {
       <p class="muted">${t('settings.about_text')}</p>
       <ul class="about-facts"><li>${icon('lock')}${t('about.fact_privacy')}</li><li>${icon('globe')}${t('about.fact_open')}</li><li>${icon('phone')}${t('about.fact_offline')}</li></ul>
       <div class="about-maker">
-        <span class="avatar">Z</span>
+        <img class="avatar" src="assets/avatar-za.jpg" alt="" width="40" height="40">
         <div><b>ZIAD EL ALAMI</b><small>${t('about.maker_role')} · ${t('about.made')}</small></div>
         <div class="about-actions">
           <a class="btn sm" href="mailto:elalamiz605@gmail.com?subject=${encodeURIComponent(`Momentum ${APP_VERSION} · ${t('about.feedback_subject')}`)}">${icon('smile')}${t('about.feedback')}</a>

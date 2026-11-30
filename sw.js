@@ -1,7 +1,7 @@
 // Service worker Momentum : l'application fonctionne hors ligne.
 // Stratégie : réseau d'abord (toujours la dernière version quand on est connecté),
 // cache en secours (hors ligne). Les pages et fichiers de l'app sont pré-chargés.
-const VERSION = 'momentum-v41';
+const VERSION = 'momentum-v42';
 const SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   './js/pwa.js', './js/reminders.js', './js/backup.js', './js/insights.js', './js/year.js', './js/flux.js', './js/organic.js', './js/scratch.js', './js/coach.js', './js/cloud.js',
   './vendor/three.module.min.js',
   './assets/favicon.svg',
+  './assets/avatar-za.jpg',
   './assets/fonts/HostGrotesk-Variable.woff2',
   './assets/fonts/MartianMono-Variable.woff2',
   './assets/icons/icon-192.png',
