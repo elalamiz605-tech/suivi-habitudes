@@ -4,6 +4,8 @@
 import { store } from './store.js';
 import * as L from './logic.js';
 import { t } from './i18n.js';
+import { urgent } from './proactive.js';
+import { isPro } from './pro.js';
 import { nowHM, dateKey, today } from './utils.js';
 import { swRegistration } from './pwa.js';
 import { toast } from './ui.js';
@@ -73,6 +75,11 @@ export function tick() {
         notify(h.name, t('remind.body', { time }), { tag: `habit-${h.id}`, habitId: h.id });
       }
     }
+  }
+  if (isPro() && inWindow('19:00') && !fired.has(`${k}|coach`)) {
+    remember(`${k}|coach`);
+    const u = urgent(s);
+    if (u.length) notify(t('coachp.notify_title'), u.map((n) => n.text).join(' '), { tag: 'coach', habitId: u[0].habitId || '' });
   }
   const recap = s.settings.recapTime;
   if (recap && due.length && inWindow(recap) && !fired.has(`${k}|recap`)) {

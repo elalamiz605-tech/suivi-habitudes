@@ -48,7 +48,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 function messageFor(code, status, data) {
-  const known = { email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
+  const known = { invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
   if (code === 'too_many_attempts') return t('cloud.err_locked', { min: Math.max(1, Math.ceil((data?.details?.retryAfter || 60) / 60)) });
   return known[code] ? t(known[code]) : `${t('cloud.err_server')} (${status})`;
 }
@@ -418,3 +418,18 @@ function applyServerPro(proUntil) {
     if (days > 0) { grantPro(days, 'referral'); toast(t('pro.granted', { days })); }
   }
 }
+
+// ---------- Groupes (Pro) ----------
+let groupCache = { at: 0, list: [] };
+export const groupsCached = () => groupCache.list;
+export async function groups({ fresh = false } = {}) {
+  if (!isSignedIn()) return [];
+  if (!fresh && Date.now() - groupCache.at < 20000) return groupCache.list;
+  const r = await api('/groups');
+  groupCache = { at: Date.now(), list: r.groups };
+  return r.groups;
+}
+export const groupCreate = (name) => api('/groups', { method: 'POST', body: { name } }).then((r) => { groupCache.at = 0; return r.group; });
+export const groupJoin = (code) => api('/groups/join', { method: 'POST', body: { code } }).then((r) => { groupCache.at = 0; return r.group; });
+export const groupLeave = (id) => api(`/groups/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(() => { groupCache.at = 0; });
+export const groupSummary = (id, summary) => api(`/groups/${encodeURIComponent(id)}/summary`, { method: 'POST', body: summary });

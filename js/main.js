@@ -6,7 +6,7 @@ import * as V from './views.js';
 import * as F from './forms.js';
 import * as B from './backup.js';
 import { toast } from './ui.js';
-import { t, tn, onLangChange } from './i18n.js';
+import { t, tn, onLangChange, locale } from './i18n.js';
 import { initPWA, promptInstall, onInstallChange } from './pwa.js';
 import { startReminders, requestPermission, permission, notify } from './reminders.js';
 import { applySuggestion, reviewWeek } from './insights.js';
@@ -18,8 +18,9 @@ import * as Pro from './pro.js';
 import * as Ch from './challenges.js';
 import * as Imp from './importers.js';
 import * as Scratch from './scratch.js';
+import * as R from './rules.js';
 import { weeklyReview } from './insights.js';
-import { dateKey, today, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
+import { dateKey, today, addDays, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
 
 const NAV = [
   { id: 'today', key: 'nav.today', ic: 'sun' },
@@ -34,7 +35,7 @@ const VIEWS = { today: V.viewToday, habits: V.viewHabits, habit: V.viewHabit, pr
 const TITLE_KEY = { review: 'review.title', programs: 'prg.title' };
 
 const viewEl = document.getElementById('view');
-const ui = { pushOn: false, buddies: [], inviteCode: '', habitCat: '', taskQ: '', taskPrio: '', taskProj: '', taskSort: 'prio', stamp: '', yearStage: 0, aiBusy: false, aiError: '', obPicks: new Set([0, 1, 10]), obName: '' };
+const ui = { pushOn: false, buddies: [], groupsBusy: false, groupsAt: 0, speaking: false, inviteCode: '', habitCat: '', taskQ: '', taskPrio: '', taskProj: '', taskSort: 'prio', stamp: '', yearStage: 0, aiBusy: false, aiError: '', obPicks: new Set([0, 1, 10]), obName: '' };
 let route = currentRoute();
 let entering = true;
 let scene = null;
@@ -101,10 +102,39 @@ function renderNav() {
   document.getElementById('level').innerHTML = V.levelCard(st());
 }
 
+function mySummary() {
+  const s = st();
+  const hs = s.habits.filter((h) => !h.archived);
+  const tday = today();
+  let done = 0, total = 0, perfect = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(tday, -i);
+    const x = L.dayStats(hs, d);
+    done += x.done; total += x.req; if (x.req && x.done >= x.req) perfect++;
+  }
+  const streak = Math.max(0, ...hs.map((h) => L.currentStreak(h, tday)));
+  return { rate: total ? Math.min(1, done / total) : 0, streak, done, total, perfect };
+}
+
+async function refreshGroups(fresh = false) {
+  if (!C.isSignedIn()) return;
+  ui.groupsAt = Date.now();
+  ui.groupsBusy = !C.groupsCached().length;
+  try {
+    const list = await C.groups({ fresh });
+    const sum = mySummary();
+    await Promise.all(list.map((g) => C.groupSummary(g.id, sum).catch(() => {})));
+    if (list.length) await C.groups({ fresh: true });
+  } catch (_) { /* hors ligne */ }
+  ui.groupsBusy = false;
+  if (route === 'settings') render();
+}
+
 function render() {
   const s = st();
   updateBadge();
   { const prog = L.todayProgress(s.habits.filter((h) => !h.archived)); if (prog.total && prog.done === prog.total) Scratch.offer('day', dateKey(today())); }
+  R.sweep(Pro.isPro());
   for (const c of Ch.evaluate()) toast(t(c.status === 'won' ? 'stake.won_toast' : c.status === 'lost' ? 'stake.lost_toast' : 'stake.quit_text', { name: S.findHabit(c.habitId)?.name || '' }));
   viewEl.classList.toggle('enter', entering);
   const onboarding = V.needsOnboarding(s);
@@ -121,6 +151,7 @@ function render() {
   if (route === 'year') mountYear();
   else unmountYear();
   if ((route === 'today' || route === 'settings') && C.isSignedIn()) refreshBuddies();
+  if (route === 'settings' && C.isSignedIn() && Pro.isPro() && Date.now() - ui.groupsAt > 20000) refreshGroups();
   if (route === 'settings' && C.isSignedIn() && !ui.sessions) { refreshSessions(); C.refreshReferral().then((r) => { if (r && route === 'settings') render(); }).catch(() => {}); }
   if (!C.isSignedIn()) ui.sessions = null;
   if (route === 'review' && s.settings.lastReviewWeek !== reviewWeek().key) { s.settings.lastReviewWeek = reviewWeek().key; S.save(); }
@@ -334,7 +365,9 @@ onInstallChange(() => { if (route === 'today' || route === 'settings') render();
 // ---------- Actions ----------
 
 function setDay(h, key, value) {
+  const was = L.isDone(h, key);
   S.setLog(h, key, value);
+  if (!was && L.isDone(h, key) && Pro.isPro()) R.onHabitDone(h, key);
   S.commit();
 }
 
@@ -428,7 +461,27 @@ const actions = {
     render();
   },
   'share-year': () => shareYear(),
-  'pro-open': () => F.openProModal(),
+  'pro-open': (el) => F.openProModal(el?.dataset?.feature || ''),
+  'coach-dismiss'() { st().settings.coachDismissed = dateKey(today()); S.commit(); },
+  'rule-new'() { if (!Pro.require('rules')) return; F.openRuleModal(); },
+  'rule-toggle'(el) { R.toggle(el.dataset.id); S.commit(); },
+  'rule-delete'(el) { R.remove(el.dataset.id); S.commit(); toast(t('rules.deleted')); },
+  'group-create'() { if (!Pro.require('groups')) return; F.openGroupModal('create', () => refreshGroups(true)); },
+  'group-join'() { if (!Pro.require('groups')) return; F.openGroupModal('join', () => refreshGroups(true)); },
+  async 'group-copy'(el) { try { await navigator.clipboard.writeText(el.dataset.code); toast(t('common.copied')); } catch (_) { toast(el.dataset.code); } },
+  async 'group-leave'(el) { if (!confirm(t('groups.leave_confirm'))) return; try { await C.groupLeave(el.dataset.id); toast(t('groups.left')); refreshGroups(true); } catch (e) { toast(e.message); } },
+  'review-listen'() {
+    if (ui.speaking) { window.speechSynthesis?.cancel(); ui.speaking = false; render(); return; }
+    if (!Pro.require('voice_ai')) return;
+    if (!('speechSynthesis' in window)) { toast(t('review.voice_unsupported')); return; }
+    const s = st();
+    const text = s.settings.reviews[reviewWeek().key]?.ai || weeklyReview(s).sentences.join('. ');
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = locale(); u.rate = 1;
+    u.onend = u.onerror = () => { ui.speaking = false; if (route === 'review') render(); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    ui.speaking = true; render();
+  },
   'scratch-open': () => F.openScratchModal({ draw: Scratch.draw, claim: Scratch.claim, label: Scratch.label, onDone: () => { scene?.burst(); render(); } }),
   'share-week': () => shareWeek(),
   'overload-pause'(el) { for (const id of el.dataset.ids.split(',')) { const h = S.findHabit(id); if (h) S.pauseHabit(h); } st().settings.overloadDismissed = dateKey(today()); S.commit(); toast(t('overload.paused')); },

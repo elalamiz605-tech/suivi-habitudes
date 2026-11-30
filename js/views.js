@@ -4,7 +4,9 @@ import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek, overload } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
-import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn } from './cloud.js';
+import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn, groupsCached } from './cloud.js';
+import { nudges } from './proactive.js';
+import * as R from './rules.js';
 import { installState } from './pwa.js';
 import { permission as notifPermission, supported as notifSupported } from './reminders.js';
 import { listSnapshots } from './backup.js';
@@ -218,6 +220,7 @@ export function viewToday(s, ui = {}) {
 
   ${scratchBanner(s)}
   ${overloadCard(s)}
+  ${coachCard(s)}
   ${challengeCards(s)}
   ${s.routines?.length ? routinesStrip(s, k) : ''}
 
@@ -806,6 +809,8 @@ export function viewSettings(s, ui = {}) {
     </article>
 
     ${proPanel(s, ui)}
+    ${groupsPanel(s, ui)}
+    ${rulesPanel(s)}
 
     <article class="panel">
       <div class="panel-head"><h3>${icon('cloud')}${t('cloud.title')}</h3>${isSignedIn() ? `<span class="muted">${esc(st.cloud.email)}</span>` : ''}</div>
@@ -1005,7 +1010,7 @@ export function viewReview(s, ui = {}) {
       <h1>${t('review.title')}</h1>
       <p class="lead">${t('review.range', { from: fmtShort(w.start), to: fmtShort(w.end) })}${w.partial ? ` · ${t('review.partial')}` : ''}</p>
     </div>
-    <div class="head-actions"><button class="btn primary" data-action="share-week">${icon('share')}${t('review.share')}</button><a class="btn" href="#/stats">${icon('chart')}${t('nav.stats')}</a></div>
+    <div class="head-actions"><button class="btn primary" data-action="share-week">${icon('share')}${t('review.share')}</button><button class="btn" data-action="review-listen">${icon(ui.speaking ? 'pause' : 'play')}${t(ui.speaking ? 'review.stop_listen' : 'review.listen')}${isPro() ? '' : icon('lock')}</button><a class="btn" href="#/stats">${icon('chart')}${t('nav.stats')}</a></div>
   </header>
   ${scratchBanner(s)}
 
@@ -1130,4 +1135,56 @@ export function overloadCard(s) {
 export function scratchBanner(s) {
   if (!scratchPending()) return '';
   return `<button class="banner scratch-banner" data-action="scratch-open"><span class="ticket">🎟️</span><span><b>${t('scratch.waiting')}</b><small>${t('scratch.waiting_hint')}</small></span><span class="btn sm primary">${t('scratch.open')}</span></button>`;
+}
+
+// ---------- Coach proactif (Pro) ----------
+
+const NUDGE_ICON = { twice: 'flame', weekday: 'calendar', last: 'target', milestone: 'award', evening: 'moon' };
+
+export function coachCard(s) {
+  if (s.settings.coachDismissed === dateKey(today())) return '';
+  const list = nudges(s);
+  if (!list.length) return '';
+  const pro = isPro();
+  return `<section class="section coach-card ${pro ? '' : 'locked'}" aria-label="${t('coachp.title')}">
+    <div class="section-head"><h2>${icon('sparkle')}${t('coachp.title')}</h2>${pro ? `<button class="icon-btn sm" data-action="coach-dismiss" aria-label="${t('common.close')}">${icon('x')}</button>` : ''}</div>
+    ${pro
+      ? `<ul class="nudges">${list.map((n) => `<li>${icon(NUDGE_ICON[n.kind] || 'sparkle')}<span>${esc(n.text)}</span>${n.habitId && n.action === 'check' ? `<button class="btn sm" data-action="check" data-id="${n.habitId}">${icon('check')}${t('coachp.do')}</button>` : ''}</li>`).join('')}</ul>`
+      : `<p class="muted">${t('coachp.locked', { n: list.length })}</p><div class="btn-row"><button class="btn sm primary" data-action="pro-open" data-feature="coach">${icon('star')}${t('pro.see_plans')}</button></div>`}
+  </section>`;
+}
+
+// ---------- Règles « si… alors » (Pro) ----------
+
+export function rulesPanel(s) {
+  const list = R.all();
+  return `
+    <article class="panel rules-panel">
+      <div class="panel-head"><h3>${icon('zap')}${t('rules.title')}${isPro() ? '' : icon('lock')}</h3><button class="btn sm" data-action="rule-new">${icon('plus')}${t('rules.add')}</button></div>
+      <p class="muted">${t('rules.hint')}</p>
+      ${list.length ? `<ul class="rules">${list.map((r) => `<li class="${r.enabled ? '' : 'off'}"><label class="switch"><input type="checkbox" data-action="rule-toggle" data-id="${r.id}" ${r.enabled ? 'checked' : ''}><span class="track"></span></label><span>${esc(R.sentence(r))}</span><button class="icon-btn sm" data-action="rule-delete" data-id="${r.id}" aria-label="${t('common.delete')}">${icon('trash')}</button></li>`).join('')}</ul>` : `<p class="muted small">${t('rules.empty')}</p>`}
+    </article>`;
+}
+
+// ---------- Groupes (Pro) ----------
+
+export function groupsPanel(s, ui = {}) {
+  const groups = groupsCached();
+  return `
+    <article class="panel groups-panel">
+      <div class="panel-head"><h3>${icon('user')}${t('groups.title')}${isPro() ? '' : icon('lock')}</h3></div>
+      <p class="muted">${t('groups.hint')}</p>
+      ${!isSignedIn() ? `<p class="muted small">${t('groups.need_account')}</p>` : `
+      <div class="btn-row"><button class="btn sm primary" data-action="group-create">${icon('plus')}${t('groups.create')}</button><button class="btn sm" data-action="group-join">${icon('key')}${t('groups.join')}</button></div>
+      ${ui.groupsBusy ? `<p class="muted small">${t('common.loading')}</p>` : groups.length ? groups.map((g) => groupCard(g)).join('') : `<p class="muted small">${t('groups.empty')}</p>`}`}
+    </article>`;
+}
+
+function groupCard(g) {
+  const members = [...g.members].sort((a, b) => (b.summary.rate ?? -1) - (a.summary.rate ?? -1) || (b.summary.streak || 0) - (a.summary.streak || 0));
+  return `<div class="group">
+    <div class="row"><b>${esc(g.name)}</b><span class="muted small">${t('groups.members', { n: g.members.length })}</span></div>
+    <div class="ref-row"><code class="ref-code">${esc(g.code)}</code><button class="btn sm" data-action="group-copy" data-code="${esc(g.code)}">${icon('copy')}${t('common.copy')}</button><button class="btn sm ghost" data-action="group-leave" data-id="${g.id}">${t('groups.leave')}</button></div>
+    <ol class="board">${members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span class="rank">${i + 1}</span><span class="who">${esc(m.name)}${m.me ? ` <small>(${t('groups.you')})</small>` : ''}</span>${m.summary.rate === undefined ? `<span class="muted small">${t('groups.no_data')}</span>` : `<span class="score"><b>${pct(m.summary.rate)}</b><small>${t('groups.streak', { n: m.summary.streak || 0 })} · ${t('groups.perfect', { n: m.summary.perfect || 0 })}</small></span>`}</li>`).join('')}</ol>
+  </div>`;
 }

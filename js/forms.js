@@ -9,6 +9,9 @@ import { notify } from './reminders.js';
 import { linksFor } from './affiliate.js';
 import * as Pro from './pro.js';
 import * as Ch from './challenges.js';
+import * as Snd from './sounds.js';
+import * as R from './rules.js';
+import { groupCreate, groupJoin } from './cloud.js';
 
 const modal = () => document.getElementById('modal');
 
@@ -279,6 +282,7 @@ export function openTimerModal(h = null, minutes = h?.kind === 'count' && /min/i
       <p class="muted">${h ? t('timer.for', { name: esc(h.name) }) : t('timer.focus')}</p>
       <div class="timer-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="track"/><circle cx="60" cy="60" r="54" class="prog"/></svg><b class="timer-clock">${fmtClock(timer.left)}</b></div>
       <label class="field timer-dur" ${timer.running ? 'hidden' : ''}><span>${t('timer.duration')}</span><input type="number" name="minutes" min="1" max="180" value="${Math.round(total / 60)}"></label>
+      ${Snd.supported() ? `<label class="field timer-sound"><span>${t('timer.sound')}${Pro.isPro() ? '' : icon('lock')}</span><select name="sound">${['', ...Snd.SOUNDS].map((x) => `<option value="${x}" ${(Snd.playing() || store.state.settings.focus.sound || '') === x ? 'selected' : ''}>${t(x ? `sound.${x}` : 'sound.none')}</option>`).join('')}</select></label>` : ''}
       <div class="btn-row center">
         <button type="button" class="btn primary" data-start ${timer.running ? 'hidden' : ''}>${icon('play')}${t('common.start')}</button>
         <button type="button" class="btn" data-pause ${timer.running ? '' : 'hidden'}>${icon('pause')}${t('common.pause')}</button>
@@ -302,8 +306,11 @@ export function openTimerModal(h = null, minutes = h?.kind === 'count' && /min/i
       timer.total = timer.left = m * 60;
       paint();
     });
-    startBtn.addEventListener('click', () => { runTimer(() => { if (modal().open) refresh(); }); refresh(); });
-    pauseBtn.addEventListener('click', () => { pauseTimer(); refresh(); });
+    const soundSel = form.querySelector('[name=sound]');
+    const applySound = () => { if (!soundSel) return; const v = soundSel.value; if (v && !Pro.require('sounds')) { soundSel.value = ''; return; } store.state.settings.focus.sound = v; if (timer.running) Snd.play(v); else Snd.stop(); };
+    soundSel?.addEventListener('change', applySound);
+    startBtn.addEventListener('click', () => { runTimer(() => { if (modal().open) refresh(); }); if (soundSel?.value && Pro.isPro()) Snd.play(soundSel.value); refresh(); });
+    pauseBtn.addEventListener('click', () => { pauseTimer(); Snd.stop(); refresh(); });
     stopBtn.addEventListener('click', () => { finishTimer(true); modal().close(); });
     form.addEventListener('submit', (e) => e.preventDefault());
   }, 'narrow');
@@ -326,6 +333,7 @@ function runTimer(onTick) {
 function pauseTimer() {
   timer.running = false;
   clearInterval(timerTick);
+  Snd.stop();
 }
 
 export function stopTimer() {
@@ -939,4 +947,72 @@ function chime() {
     if (chimeCtx.state === 'suspended') chimeCtx.resume();
     [523, 659, 784, 1047].forEach((f, i) => { const o = chimeCtx.createOscillator(), gn = chimeCtx.createGain(); const t0 = chimeCtx.currentTime + i * 0.09; o.frequency.value = f; gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35); o.connect(gn).connect(chimeCtx.destination); o.start(t0); o.stop(t0 + 0.4); });
   } catch (_) { /* audio indisponible */ }
+}
+
+// ---------- Règles « si… alors » (Pro) ----------
+
+export function openRuleModal() {
+  const habits = store.state.habits.filter((h) => !h.archived);
+  if (!habits.length) { toast(t('rules.no_habits')); return; }
+  const opts = (sel = '') => habits.map((h) => `<option value="${h.id}" ${h.id === sel ? 'selected' : ''}>${esc(h.name)}</option>`).join('');
+  open(`
+    ${head(`${icon('zap')}${t('rules.modal')}`)}
+    <div class="modal-body rule-body">
+      <label class="field"><span>${t('rules.trigger')}</span><select name="on">${R.TRIGGERS.map((x) => `<option value="${x}">${t(`rules.trig_${x}`)}</option>`).join('')}</select></label>
+      <label class="field"><span>${t('rules.habit')}</span><select name="habitId">${opts()}</select></label>
+      <label class="field rule-n" hidden><span>${t('rules.n')}</span><input type="number" name="n" min="2" max="365" value="7"></label>
+      <label class="field"><span>${t('rules.action')}</span><select name="do">${R.ACTIONS.map((x) => `<option value="${x}">${t(`rules.act_${x}`)}</option>`).join('')}</select></label>
+      <label class="field rule-text"><span>${t('rules.text')}</span><input name="text" maxlength="80" placeholder="${t('rules.text_ph')}"></label>
+      <label class="field rule-target" hidden><span>${t('rules.target')}</span><select name="target">${opts(habits[1]?.id)}</select></label>
+      <p class="muted rule-preview"></p>
+    </div>
+    ${foot(false)}`,
+  (form) => {
+    const on = form.querySelector('[name=on]'), act = form.querySelector('[name=do]'), prev = form.querySelector('.rule-preview');
+    const sync = () => {
+      form.querySelector('.rule-n').hidden = on.value !== 'streak';
+      form.querySelector('.rule-text').hidden = act.value === 'check';
+      form.querySelector('.rule-target').hidden = act.value !== 'check';
+      const fd = new FormData(form);
+      prev.textContent = R.sentence({ on: fd.get('on'), habitId: fd.get('habitId'), n: Number(fd.get('n')) || 7, do: fd.get('do'), target: fd.get('target'), text: fd.get('text') });
+    };
+    form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      R.add({ on: fd.get('on'), habitId: fd.get('habitId'), n: fd.get('n'), do: fd.get('do'), target: fd.get('target'), text: fd.get('text') });
+      commit();
+      toast(t('rules.saved'));
+      modal().close();
+    });
+  }, 'narrow');
+}
+
+// ---------- Groupes (Pro) ----------
+
+export function openGroupModal(mode = 'create', onDone) {
+  const create = mode === 'create';
+  open(`
+    ${head(`${icon('user')}${t(create ? 'groups.create' : 'groups.join')}`)}
+    <div class="modal-body">
+      ${create
+        ? `<label class="field"><span>${t('groups.name')}</span><input name="name" maxlength="40" required autofocus placeholder="${t('groups.name_ph')}"></label>`
+        : `<label class="field"><span>${t('groups.code')}</span><input name="code" maxlength="6" required autofocus class="code-input" placeholder="${t('groups.code_ph')}" autocapitalize="characters" autocomplete="off"></label>`}
+      <p class="form-error" hidden></p>
+    </div>
+    ${foot(false)}`,
+  (form) => {
+    const err = form.querySelector('.form-error');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const btn = form.querySelector('[type=submit]'); btn.disabled = true; err.hidden = true;
+      try {
+        const g = create ? await groupCreate(String(fd.get('name') || '').trim()) : await groupJoin(String(fd.get('code') || '').trim().toUpperCase());
+        toast(t(create ? 'groups.created' : 'groups.joined'));
+        modal().close();
+        onDone?.(g);
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+    });
+  }, 'narrow');
 }
