@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-02w8EvO+X1o8FTkihjGuetLXsFWeLI/uixdOKfi+gtI=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-gmuNp6O0p4TD/L173tAapVR2zE0N6LtEDCOmdeq6iFI=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-02w8EvO+X1o8FTkihjGuetLXsFWeLI/uixdOKfi+gtI=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-PI6Lf/voxRRTjJAOWmw0l7eSPig5s2bPGnLzS03ds5k=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Momentum tracks your habits and tasks, day after day. No account: your data stays in your browser.">
 <meta name="theme-color" content="#07080c">
@@ -134,7 +134,8 @@ h1 em, h2 em { font-style: normal; background: var(--grad); -webkit-background-c
 #nouveautes .head { max-width: 760px; margin: 0 auto; text-align: center; }
 .maker { margin: 36px 0 0; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 22px; }
 .maker b { color: var(--ink); font-weight: 600; }
-.maker { display: flex; gap: 16px; align-items: flex-start; } .maker p { margin: 0; } .maker a { color: var(--coral); }
+.maker { display: flex; gap: 16px; align-items: flex-start; text-align: left; } .maker p { margin: 0; } .maker a { color: var(--coral); }
+.maker-name { color: var(--ink); font-weight: 600; letter-spacing: .12em; font-size: 13px; margin-bottom: 6px !important; } .maker-name span { color: var(--muted); font-weight: 400; letter-spacing: 0; font-size: 14px; margin-left: 8px; }
 .avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: #111; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
 .pills span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.03); }
@@ -372,7 +373,7 @@ h1.kinetic:hover .w { --wght: 800; }
       <a class="btn primary magnet" href="app.html">Open Momentum <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn" href="https://github.com/elalamiz605-tech/suivi-habitudes">View the source code</a>
     </div>
-    <div class="maker rise d3"><img class="avatar" src="assets/avatar-za.jpg" alt="" width="46" height="46"><p>Designed and coded solo by <b>Ziad El Alami</b>, full-stack developer and student in Spain: vanilla JavaScript, Three.js and hand-written shaders, no framework and no build step. The code is open, the privacy policy is public, and every piece of feedback gets a reply: <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p></div>
+    <div class="maker rise d3"><img class="avatar" src="assets/avatar-za.jpg" alt="" width="46" height="46"><div><p class="maker-name">ZIAD EL ALAMI <span>Founder &amp; developer · Madrid</span></p><p>From the interface to the 3D engine, the encrypted sync and the server behind it, Momentum is built end to end by one person. Shipped weekly, from Madrid to the world. Every message gets a personal reply at <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p></div></div>
   </section>
 </main>
 
