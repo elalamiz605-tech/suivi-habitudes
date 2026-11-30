@@ -820,39 +820,116 @@ export function openScratchModal({ draw, claim, label, onDone }) {
     ${head(`🎟️ ${t('scratch.title')}`)}
     <div class="modal-body scratch-body">
       <p class="muted">${t('scratch.hint')}</p>
-      <div class="scratch-card"><div class="scratch-prize"><b data-prize>${label(id)}</b><span>${t('scratch.prize_sub')}</span></div><canvas class="scratch-foil" width="600" height="360" aria-label="${t('scratch.hint')}"></canvas></div>
+      <div class="scratch-card" data-card>
+        <div class="scratch-prize"><b data-prize>${label(id)}</b><span>${t('scratch.prize_sub')}</span></div>
+        <canvas class="scratch-foil" width="600" height="360" aria-label="${t('scratch.hint')}"></canvas>
+        <canvas class="scratch-fx" width="600" height="360" aria-hidden="true"></canvas>
+      </div>
+      <div class="scratch-progress"><i data-bar></i></div>
       <p class="scratch-result" data-result hidden></p>
     </div>
     <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('scratch.later')}</button><button type="button" class="btn primary" data-claim hidden>${icon('check')}${t('scratch.claim')}</button></footer>`,
   (form) => {
-    const cv = form.querySelector('canvas'), g = cv.getContext('2d');
-    // Pellicule argentée
-    const grad = g.createLinearGradient(0, 0, 600, 360); grad.addColorStop(0, '#9aa0ab'); grad.addColorStop(0.5, '#c9ced6'); grad.addColorStop(1, '#8a9099');
-    g.fillStyle = grad; g.fillRect(0, 0, 600, 360);
-    g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = -400; i < 700; i += 26) { g.fillRect(i, 0, 10, 360); }
-    g.fillStyle = '#2b3037'; g.font = '700 34px Host Grotesk, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t('scratch.scratch_here'), 300, 192);
-    g.globalCompositeOperation = 'destination-out';
-    let scratching = false, revealed = false, strokes = 0;
-    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (600 / r.width), y: (e.clientY - r.top) * (360 / r.height) }; };
-    const erase = (p) => { g.beginPath(); g.arc(p.x, p.y, 34, 0, Math.PI * 2); g.fill(); };
-    const ratio = () => { const d = g.getImageData(0, 0, 600, 360).data; let clear = 0; for (let i = 3; i < d.length; i += 16) if (d[i] < 40) clear++; return clear / (d.length / 16); };
-    const reveal = () => {
-      if (revealed) return; revealed = true;
-      g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, 600, 360);
-      cv.classList.add('gone');
+    const card = form.querySelector('[data-card]');
+    const foil = form.querySelector('.scratch-foil'), fx = form.querySelector('.scratch-fx');
+    const W = 600, H = 360;
+    const fg = foil.getContext('2d'), xg = fx.getContext('2d');
+    // Masque : ce qui a été gratté (alpha 0 = gratté)
+    const mask = document.createElement('canvas'); mask.width = W; mask.height = H;
+    const mg = mask.getContext('2d'); mg.fillStyle = '#000'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'destination-out';
+    // Grain fixe de la pellicule
+    const grain = document.createElement('canvas'); grain.width = W; grain.height = H;
+    const gg = grain.getContext('2d'); const img = gg.createImageData(W, H);
+    for (let i = 0; i < img.data.length; i += 4) { const v = 120 + Math.random() * 60; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    gg.putImageData(img, 0, 0);
+    const text = t('scratch.scratch_here');
+    let sweep = 0, revealed = false, scratching = false, strokes = 0, last = null, raf = 0, flakes = [], confetti = [], tiltX = 0, tiltY = 0;
+
+    function paintFoil() {
+      // pellicule holographique : dégradé argent + arc-en-ciel discret + reflet qui balaie
+      const base = fg.createLinearGradient(0, 0, W, H);
+      base.addColorStop(0, '#aeb3bd'); base.addColorStop(0.45, '#d8dce3'); base.addColorStop(0.5, '#e9ecf1'); base.addColorStop(0.55, '#d0d4db'); base.addColorStop(1, '#8e949e');
+      fg.globalCompositeOperation = 'source-over'; fg.fillStyle = base; fg.fillRect(0, 0, W, H);
+      fg.globalAlpha = 0.16; fg.drawImage(grain, 0, 0); fg.globalAlpha = 1;
+      const holo = fg.createLinearGradient(0, 0, W, 0);
+      ['rgba(255,122,89,.35)', 'rgba(255,214,102,.3)', 'rgba(126,212,154,.3)', 'rgba(123,108,255,.35)', 'rgba(255,122,89,.35)'].forEach((c, i) => holo.addColorStop(((i / 4 + sweep * 0.5) % 1), c));
+      fg.globalCompositeOperation = 'overlay'; fg.fillStyle = holo; fg.fillRect(0, 0, W, H);
+      const x = ((sweep * 1.6) % 1.6 - 0.3) * W;
+      const shine = fg.createLinearGradient(x - 140, 0, x + 140, H); shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.5, 'rgba(255,255,255,.55)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
+      fg.globalCompositeOperation = 'source-over'; fg.fillStyle = shine; fg.fillRect(0, 0, W, H);
+      fg.fillStyle = 'rgba(30,34,40,.75)'; fg.font = '700 36px "Host Grotesk", system-ui, sans-serif'; fg.textAlign = 'center'; fg.fillText(text, W / 2, H / 2 + 12);
+      fg.font = '500 16px "Host Grotesk", system-ui, sans-serif'; fg.fillStyle = 'rgba(30,34,40,.5)'; fg.fillText('✦ ✦ ✦', W / 2, H / 2 + 46);
+      fg.globalCompositeOperation = 'destination-in'; fg.drawImage(mask, 0, 0);
+      fg.globalCompositeOperation = 'source-over';
+    }
+    function paintFx() {
+      xg.clearRect(0, 0, W, H);
+      for (const f of flakes) { f.vy += 0.35; f.x += f.vx; f.y += f.vy; f.r *= 0.97; f.life -= 0.03; xg.globalAlpha = Math.max(0, f.life); xg.fillStyle = f.c; xg.beginPath(); xg.ellipse(f.x, f.y, f.r * 1.6, f.r, f.a += 0.2, 0, Math.PI * 2); xg.fill(); }
+      flakes = flakes.filter((f) => f.life > 0 && f.y < H + 20);
+      for (const c of confetti) { c.vy += 0.12; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= 0.012; xg.save(); xg.globalAlpha = Math.max(0, c.life); xg.translate(c.x, c.y); xg.rotate(c.rot); xg.fillStyle = c.c; xg.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); xg.restore(); }
+      confetti = confetti.filter((c) => c.life > 0);
+      xg.globalAlpha = 1;
+    }
+    function loop() { sweep += 0.004; if (!revealed) paintFoil(); paintFx(); if (modal().open) raf = requestAnimationFrame(loop); }
+    raf = requestAnimationFrame(loop);
+
+    const pt = (e) => { const r = foil.getBoundingClientRect(); return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) }; };
+    function erase(p, speed) {
+      const r = 26 + Math.min(22, speed * 0.6);
+      const g2 = mg.createRadialGradient(p.x, p.y, r * 0.3, p.x, p.y, r); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      mg.fillStyle = g2; mg.beginPath(); mg.arc(p.x, p.y, r, 0, Math.PI * 2); mg.fill();
+      for (let i = 0; i < 2; i++) flakes.push({ x: p.x + (Math.random() - 0.5) * 20, y: p.y + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 3, vy: -1.5 - Math.random() * 2, r: 2 + Math.random() * 3, a: Math.random() * 6, life: 1, c: ['#c9ced6', '#e9ecf1', '#aeb3bd'][i % 3] });
+      if (flakes.length > 160) flakes.splice(0, flakes.length - 160);
+    }
+    const ratio = () => { const d = mg.getImageData(0, 0, W, H).data; let clear = 0; for (let i = 3; i < d.length; i += 32) if (d[i] < 40) clear++; return clear / (d.length / 32); };
+    const bar = form.querySelector('[data-bar]');
+    function reveal() {
+      if (revealed) return; revealed = true; scratching = false;
+      card.style.transform = ''; foil.classList.add('gone'); bar.style.width = '100%';
       const text = claim(id);
       const res = form.querySelector('[data-result]'); res.textContent = text; res.hidden = false;
+      form.querySelector('.scratch-prize').classList.add('pop');
       form.querySelector('[data-claim]').hidden = false; form.querySelector('[data-close]').hidden = true;
+      for (let i = 0; i < 90; i++) confetti.push({ x: W / 2 + (Math.random() - 0.5) * 120, y: H / 2, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, rot: Math.random() * 6, s: 6 + Math.random() * 8, life: 1.2, c: ['#ff7a59', '#7b6cff', '#b86bd0', '#ffd666', '#7ed49a', '#fff'][i % 6] });
       try { if (navigator.vibrate) navigator.vibrate([15, 40, 15, 40, 30]); } catch (_) {}
-      chime();
-      onDone?.();
-    };
-    cv.addEventListener('pointerdown', (e) => { scratching = true; cv.setPointerCapture(e.pointerId); erase(pt(e)); });
-    cv.addEventListener('pointermove', (e) => { if (!scratching) return; erase(pt(e)); if (++strokes % 6 === 0 && navigator.vibrate) navigator.vibrate(4); if (strokes % 10 === 0 && ratio() > 0.55) reveal(); });
-    const up = () => { if (!scratching) return; scratching = false; if (ratio() > 0.55) reveal(); };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      chime(); onDone?.();
+    }
+    const tilt = (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; tiltX = -y * 10; tiltY = x * 12; card.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`; };
+    foil.addEventListener('pointerdown', (e) => { if (revealed) return; scratching = true; foil.setPointerCapture(e.pointerId); last = pt(e); erase(last, 0); scratchNoise(true); });
+    foil.addEventListener('pointermove', (e) => {
+      if (!revealed) tilt(e);
+      if (!scratching) return;
+      const p = pt(e); const d = last ? Math.hypot(p.x - last.x, p.y - last.y) : 0;
+      // interpolation : pas de trous quand le doigt va vite
+      const n = Math.max(1, Math.round(d / 8)); for (let i = 1; i <= n; i++) erase({ x: last.x + (p.x - last.x) * i / n, y: last.y + (p.y - last.y) * i / n }, d);
+      last = p; strokes++;
+      if (strokes % 5 === 0 && navigator.vibrate) navigator.vibrate(3);
+      if (strokes % 12 === 0) { const r = ratio(); bar.style.width = `${Math.min(100, Math.round(r / 0.55 * 100))}%`; if (r > 0.55) reveal(); }
+    });
+    const up = () => { if (!scratching) return; scratching = false; scratchNoise(false); if (ratio() > 0.55) reveal(); };
+    foil.addEventListener('pointerup', up); foil.addEventListener('pointercancel', up); foil.addEventListener('pointerleave', () => { if (!revealed) card.style.transform = ''; });
     form.querySelector('[data-claim]').addEventListener('click', () => modal().close());
+    modal().addEventListener('close', () => { cancelAnimationFrame(raf); scratchNoise(false); }, { once: true });
   }, 'narrow');
+}
+
+let noiseNode = null, noiseGain = null;
+/** Bruit de grattage : souffle filtré, démarré au doigt posé, coupé au doigt levé. */
+function scratchNoise(on) {
+  try {
+    chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    if (on && !noiseNode) {
+      const buf = chimeCtx.createBuffer(1, chimeCtx.sampleRate * 1, chimeCtx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / 90));
+      noiseNode = chimeCtx.createBufferSource(); noiseNode.buffer = buf; noiseNode.loop = true;
+      const filt = chimeCtx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 2400; filt.Q.value = 0.7;
+      noiseGain = chimeCtx.createGain(); noiseGain.gain.setValueAtTime(0.0001, chimeCtx.currentTime); noiseGain.gain.exponentialRampToValueAtTime(0.05, chimeCtx.currentTime + 0.05);
+      noiseNode.connect(filt).connect(noiseGain).connect(chimeCtx.destination); noiseNode.start();
+    } else if (!on && noiseNode) {
+      const n = noiseNode, g = noiseGain; noiseNode = null; noiseGain = null;
+      g.gain.exponentialRampToValueAtTime(0.0001, chimeCtx.currentTime + 0.08); setTimeout(() => { try { n.stop(); } catch (_) {} }, 120);
+    }
+  } catch (_) { /* audio indisponible */ }
 }
 
 let chimeCtx = null;
