@@ -4,7 +4,7 @@ import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek, overload } from './insights.js';
 import { hasKey, cachedReview } from './coach.js';
-import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn, groupsCached } from './cloud.js';
+import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn, groupsCached, isVerified } from './cloud.js';
 import { nudges } from './proactive.js';
 import * as R from './rules.js';
 import { installState } from './pwa.js';
@@ -219,6 +219,7 @@ export function viewToday(s, ui = {}) {
   </section>
 
   ${scratchBanner(s)}
+  ${verifyBanner()}
   ${overloadCard(s)}
   ${coachCard(s)}
   ${challengeCards(s)}
@@ -1187,4 +1188,9 @@ function groupCard(g) {
     <div class="ref-row"><code class="ref-code">${esc(g.code)}</code><button class="btn sm" data-action="group-copy" data-code="${esc(g.code)}">${icon('copy')}${t('common.copy')}</button><button class="btn sm ghost" data-action="group-leave" data-id="${g.id}">${t('groups.leave')}</button></div>
     <ol class="lb">${members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span class="b-rank">${i + 1}</span><span class="b-who">${esc(m.name)}${m.me ? ` <small>(${t('groups.you')})</small>` : ''}</span>${m.summary.rate === undefined ? `<span class="muted small">${t('groups.no_data')}</span>` : `<span class="b-score"><b>${pct(m.summary.rate)}</b><small>${t('groups.streak', { n: m.summary.streak || 0 })} · ${t('groups.perfect', { n: m.summary.perfect || 0 })}</small></span>`}</li>`).join('')}</ol>
   </div>`;
+}
+
+export function verifyBanner() {
+  if (!isSignedIn() || isVerified()) return '';
+  return `<div class="banner verify-banner">${icon('info')}<div><b>${t('verify.banner_title')}</b><span>${t('verify.banner')}</span></div><button class="btn sm" data-action="verify-resend">${t('verify.resend')}</button></div>`;
 }

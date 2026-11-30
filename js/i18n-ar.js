@@ -171,6 +171,7 @@ export const AR = {
   'tpl.u_sessions': 'جلسات', 'aff.title': 'لمساعدتك', 'aff.note': 'روابط تسويق بالعمولة: عمولة صغيرة لـ Momentum دون تكلفة إضافية عليك',
   'about.feedback': 'إرسال رأيي', 'about.feedback_subject': 'رأيي', 'about.privacy': 'الخصوصية',
   'common.ok': 'حسنًا',
+  'verify.banner_title': 'أكّد بريدك الإلكتروني', 'verify.banner': 'لفتح المجموعات ومكافآت الدعوة.', 'verify.resend': 'إعادة إرسال الرابط', 'verify.sent': 'أُرسل البريد. تحقق من مجلد الرسائل غير المرغوب فيها أيضًا.', 'verify.done': 'تم تأكيد البريد، شكرًا!', 'verify.invalid': 'هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا من التطبيق.', 'verify.wait': 'انتظر دقيقة قبل إعادة الإرسال.', 'verify.mail_down': 'تعذّر الإرسال الآن. حاول لاحقًا.', 'verify.need': 'أكّد بريدك الإلكتروني لاستخدام هذه الميزة.',
   'coachp.title': 'مدرّب اليوم', 'coachp.do': 'تم', 'coachp.notify_title': 'لا تفوّت مرتين',
   'coachp.twice': 'فوّتّ «{name}» في المرة الأخيرة. أنجزها اليوم: لا تفوّت مرتين.',
   'coachp.weekday': 'يوم {day}، كثيرًا ما تفوتك «{name}» ({p} نجاح). أنجزها قبل الظهر.',

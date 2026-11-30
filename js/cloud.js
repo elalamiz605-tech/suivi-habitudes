@@ -48,7 +48,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 function messageFor(code, status, data) {
-  const known = { invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
+  const known = { resend_wait: 'verify.wait', mail_unavailable: 'verify.mail_down', email_not_verified: 'verify.need', invalid_token: 'verify.invalid', invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
   if (code === 'too_many_attempts') return t('cloud.err_locked', { min: Math.max(1, Math.ceil((data?.details?.retryAfter || 60) / 60)) });
   return known[code] ? t(known[code]) : `${t('cloud.err_server')} (${status})`;
 }
@@ -71,7 +71,7 @@ export async function register(email, password) {
  *  l'état d'avant est rétabli : jamais de compte « à moitié connecté » (jeton sans clé, ou clé sans données). */
 async function startSession(fields, prepare) {
   const before = { ...cloud() };
-  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '', key: '', totp: false, ...fields });
+  Object.assign(cloud(), { token: '', email: '', version: 0, lastAt: '', key: '', totp: false, verified: false, ...fields });
   save();
   try {
     const out = await prepare();
@@ -219,7 +219,7 @@ export function deviceLabel(ua = '') {
 /** Connexion. Renvoie un nouveau code de secours si le compte vient de recevoir ses clés de chiffrement. */
 export async function login(email, password, code = '') {
   const res = await api('/auth/login', { method: 'POST', body: code ? { email, password, code } : { email, password }, auth: false });
-  return startSession({ token: res.token, email: res.user.email, totp: !!res.user.totp }, () => openKeys(password));
+  return startSession({ token: res.token, email: res.user.email, totp: !!res.user.totp, verified: !!res.user.emailVerified }, () => openKeys(password));
 }
 
 /** Première synchro après connexion : on prend la version la plus récente des deux côtés. */
@@ -433,3 +433,25 @@ export const groupCreate = (name) => api('/groups', { method: 'POST', body: { na
 export const groupJoin = (code) => api('/groups/join', { method: 'POST', body: { code } }).then((r) => { groupCache.at = 0; return r.group; });
 export const groupLeave = (id) => api(`/groups/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(() => { groupCache.at = 0; });
 export const groupSummary = (id, summary) => api(`/groups/${encodeURIComponent(id)}/summary`, { method: 'POST', body: summary });
+
+// ---------- Confirmation de l'adresse e-mail ----------
+export const isVerified = () => !!cloud().verified;
+
+/** Lien reçu par e-mail : confirme le compte (pas besoin d'être connecté sur cet appareil). */
+export async function verifyEmail(token) {
+  const res = await api('/auth/verify', { method: 'POST', body: { token }, auth: false });
+  if (isSignedIn()) { cloud().verified = true; save(); }
+  return res.user;
+}
+
+export const resendVerification = () => api('/auth/resend', { method: 'POST' });
+
+/** Relit l'état du compte (ex. confirmé depuis un autre appareil). Retourne true si l'état a changé. */
+export async function refreshAccount() {
+  if (!isSignedIn()) return false;
+  const { user } = await api('/me');
+  const was = isVerified();
+  cloud().verified = !!user.emailVerified;
+  if (was !== cloud().verified) { save(); return true; }
+  return false;
+}

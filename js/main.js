@@ -150,7 +150,7 @@ function render() {
   document.title = `${route === 'habit' ? (S.findHabit(ui.habitId)?.name || t('nav.habits')) : t(TITLE_KEY[route] || NAV.find((n) => n.id === route)?.key || 'nav.today')} · Momentum`;
   if (route === 'year') mountYear();
   else unmountYear();
-  if ((route === 'today' || route === 'settings') && C.isSignedIn()) refreshBuddies();
+  if ((route === 'today' || route === 'settings') && C.isSignedIn()) { refreshBuddies(); C.refreshAccount().then((changed) => { if (changed) render(); }).catch(() => {}); }
   if (route === 'settings' && C.isSignedIn() && Pro.isPro() && Date.now() - ui.groupsAt > 20000) refreshGroups();
   if (route === 'settings' && C.isSignedIn() && !ui.sessions) { refreshSessions(); C.refreshReferral().then((r) => { if (r && route === 'settings') render(); }).catch(() => {}); }
   if (!C.isSignedIn()) ui.sessions = null;
@@ -242,6 +242,11 @@ viewEl.addEventListener('touchend', () => {
 
 function handleLaunchParams() {
   const q = new URLSearchParams(location.search);
+  if (q.has('verify')) {
+    const token = q.get('verify');
+    history.replaceState(null, '', location.pathname + location.hash);
+    C.verifyEmail(token).then(() => { toast(t('verify.done')); render(); }).catch((e) => toast(e.message));
+  }
   if (q.has('ref')) { try { localStorage.setItem('momentum:ref', q.get('ref').toUpperCase().slice(0, 8)); } catch (_) {} toast(t('ref.captured')); }
   if (!q.has('quick') && !q.has('done')) { if (q.has('ref')) history.replaceState(null, '', location.pathname + location.hash); return; }
   history.replaceState(null, '', location.pathname + location.hash);
@@ -466,8 +471,9 @@ const actions = {
   'rule-new'() { if (!Pro.require('rules')) return; F.openRuleModal(); },
   'rule-toggle'(el) { R.toggle(el.dataset.id); S.commit(); },
   'rule-delete'(el) { R.remove(el.dataset.id); S.commit(); toast(t('rules.deleted')); },
-  'group-create'() { if (!Pro.require('groups')) return; F.openGroupModal('create', () => refreshGroups(true)); },
-  'group-join'() { if (!Pro.require('groups')) return; F.openGroupModal('join', () => refreshGroups(true)); },
+  'verify-resend'() { C.resendVerification().then(() => toast(t('verify.sent'))).catch((e) => toast(e.message)); },
+  'group-create'() { if (!Pro.require('groups')) return; if (!C.isVerified()) { toast(t('verify.need')); return; } F.openGroupModal('create', () => refreshGroups(true)); },
+  'group-join'() { if (!Pro.require('groups')) return; if (!C.isVerified()) { toast(t('verify.need')); return; } F.openGroupModal('join', () => refreshGroups(true)); },
   async 'group-copy'(el) { try { await navigator.clipboard.writeText(el.dataset.code); toast(t('common.copied')); } catch (_) { toast(el.dataset.code); } },
   async 'group-leave'(el) { if (!confirm(t('groups.leave_confirm'))) return; try { await C.groupLeave(el.dataset.id); toast(t('groups.left')); refreshGroups(true); } catch (e) { toast(e.message); } },
   'review-listen'() {
