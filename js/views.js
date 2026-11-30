@@ -176,7 +176,7 @@ export function viewToday(s, ui = {}) {
   const listHTML = hasTimes
     ? groups.map(([g, label]) => {
       const items = prog.due.filter((h) => L.timeOfDay(h) === g);
-      return items.length ? `<div class="group"><h3 class="group-title">${label}<small>${items.filter((h) => L.isDone(h, k)).length}/${items.length}</small></h3><div class="list">${items.map((h) => habitItem(h, ui.stamp === h.id)).join('')}</div></div>` : '';
+      return items.length ? `<div class="grp"><h3 class="group-title">${label}<small>${items.filter((h) => L.isDone(h, k)).length}/${items.length}</small></h3><div class="list">${items.map((h) => habitItem(h, ui.stamp === h.id)).join('')}</div></div>` : '';
     }).join('')
     : `<div class="list">${prog.due.map((h) => habitItem(h, ui.stamp === h.id)).join('')}</div>`;
 
@@ -1182,9 +1182,9 @@ export function groupsPanel(s, ui = {}) {
 
 function groupCard(g) {
   const members = [...g.members].sort((a, b) => (b.summary.rate ?? -1) - (a.summary.rate ?? -1) || (b.summary.streak || 0) - (a.summary.streak || 0));
-  return `<div class="group">
+  return `<div class="grp">
     <div class="row"><b>${esc(g.name)}</b><span class="muted small">${t('groups.members', { n: g.members.length })}</span></div>
     <div class="ref-row"><code class="ref-code">${esc(g.code)}</code><button class="btn sm" data-action="group-copy" data-code="${esc(g.code)}">${icon('copy')}${t('common.copy')}</button><button class="btn sm ghost" data-action="group-leave" data-id="${g.id}">${t('groups.leave')}</button></div>
-    <ol class="board">${members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span class="rank">${i + 1}</span><span class="who">${esc(m.name)}${m.me ? ` <small>(${t('groups.you')})</small>` : ''}</span>${m.summary.rate === undefined ? `<span class="muted small">${t('groups.no_data')}</span>` : `<span class="score"><b>${pct(m.summary.rate)}</b><small>${t('groups.streak', { n: m.summary.streak || 0 })} · ${t('groups.perfect', { n: m.summary.perfect || 0 })}</small></span>`}</li>`).join('')}</ol>
+    <ol class="lb">${members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span class="b-rank">${i + 1}</span><span class="b-who">${esc(m.name)}${m.me ? ` <small>(${t('groups.you')})</small>` : ''}</span>${m.summary.rate === undefined ? `<span class="muted small">${t('groups.no_data')}</span>` : `<span class="b-score"><b>${pct(m.summary.rate)}</b><small>${t('groups.streak', { n: m.summary.streak || 0 })} · ${t('groups.perfect', { n: m.summary.perfect || 0 })}</small></span>`}</li>`).join('')}</ol>
   </div>`;
 }
