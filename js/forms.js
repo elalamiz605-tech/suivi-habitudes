@@ -11,7 +11,7 @@ import * as Pro from './pro.js';
 import * as Ch from './challenges.js';
 import * as Snd from './sounds.js';
 import * as R from './rules.js';
-import { groupCreate, groupJoin } from './cloud.js';
+import { groupCreate, groupJoin, isSignedIn, isVerified, checkout, billingPortal } from './cloud.js';
 
 const modal = () => document.getElementById('modal');
 
@@ -750,8 +750,8 @@ export function openProModal(feature = '') {
       ${feature ? `<p class="pro-feature">${icon('lock')}${t('pro.needs', { feature: t(`pro.f_${feature}`) })}</p>` : ''}
       <ul class="pro-list">${Pro.FEATURES.map((f) => `<li>${icon('check')}${t(`pro.f_${f}`)}</li>`).join('')}</ul>
       ${Pro.canTrial() ? `<button type="button" class="btn primary wide" data-trial>${icon('zap')}${t('pro.try')}</button><p class="muted center small">${t('pro.try_hint')}</p>` : ''}
-      <div class="pro-plans">${plans.map(([id, price, per, note]) => `<a class="pro-plan ${id === 'year' ? 'best' : ''}" href="${Pro.buyLink(id)}" target="_blank" rel="noopener"><b>${price} €</b><span>${per}</span>${note ? `<small>${note}</small>` : ''}</a>`).join('')}</div>
-      <p class="muted small">${Pro.PAY_URL ? t('pro.pay_hint') : t('pro.pay_mail_hint')}</p>
+      <div class="pro-plans">${plans.map(([id, price, per, note]) => `<button type="button" class="pro-plan ${id === 'year' ? 'best' : ''}" data-plan="${id}"><b>${price} €</b><span>${per}</span>${note ? `<small>${note}</small>` : ''}</button>`).join('')}</div>
+      <p class="muted small">${t('pay.hint')}</p>
       <details class="more"><summary>${t('pro.have_code')}</summary>
         <div class="field-row"><input name="code" class="mono grow" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PRO-XXXX-XXXX-XXXX"><button type="submit" class="btn">${icon('key')}${t('pro.activate')}</button></div>
         <p class="form-error" data-error hidden></p>
@@ -759,6 +759,7 @@ export function openProModal(feature = '') {
     </div>`,
   (form) => {
     form.querySelector('[data-trial]')?.addEventListener('click', () => { Pro.startTrial(); modal().close(); });
+    form.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => buyPlan(b.dataset.plan)));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = form.querySelector('[data-error]');
@@ -1015,4 +1016,23 @@ export function openGroupModal(mode = 'create', onDone) {
       } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
     });
   }, 'narrow');
+}
+
+// ---------- Achat du Pro et gestion de l'abonnement ----------
+
+/** Ouvre la page de paiement Stripe. Sans compte confirmé, on explique quoi faire ; sans paiement configuré, repli sur l'e-mail. */
+export async function buyPlan(plan) {
+  if (!isSignedIn()) { toast(t('pay.need_account')); location.hash = '#/settings'; modal().close?.(); return; }
+  if (!isVerified()) { toast(t('verify.need')); return; }
+  try {
+    const { url } = await checkout(plan);
+    location.href = url;
+  } catch (e) {
+    if (e.code === 'billing_unavailable') { window.open(Pro.buyLink(plan), '_blank', 'noopener'); return; }
+    toast(e.message);
+  }
+}
+
+export async function manageSubscription() {
+  try { const { url } = await billingPortal(); location.href = url; } catch (e) { toast(e.message); }
 }

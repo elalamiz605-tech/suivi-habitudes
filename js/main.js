@@ -245,6 +245,14 @@ viewEl.addEventListener('touchend', () => {
 
 function handleLaunchParams() {
   const q = new URLSearchParams(location.search);
+  if (q.has('paid')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    toast(t('pay.thanks'));
+    // Stripe prévient le serveur en quelques secondes : on relit la date Pro jusqu'à ce qu'elle arrive.
+    let tries = 0;
+    const poll = () => C.refreshReferral().then(() => { if (!Pro.isPro() && ++tries < 6) setTimeout(poll, 2500); else render(); }).catch(() => {});
+    poll();
+  }
   if (q.has('verify')) {
     const token = q.get('verify');
     history.replaceState(null, '', location.pathname + location.hash);
@@ -500,6 +508,8 @@ const actions = {
   'challenge-quit'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c && confirm(t('stake.quit_confirm'))) Ch.quit(c); },
   'challenge-dismiss'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.dismiss(c); },
   'pro-trial': () => { Pro.startTrial(); },
+  'pro-buy'(el) { F.buyPlan(el.dataset.plan); },
+  'pro-portal'() { F.manageSubscription(); },
   async 'ref-copy'() { const c = st().settings.referral.code; try { await navigator.clipboard.writeText(c); toast(t('common.copied')); } catch (_) { toast(c); } },
   async 'app-share'() {
     const text = t('about.share_text', { url: SITE });

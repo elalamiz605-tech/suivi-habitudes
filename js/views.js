@@ -12,7 +12,7 @@ import { permission as notifPermission, supported as notifSupported } from './re
 import { listSnapshots } from './backup.js';
 import { timer, TEMPLATES, TEMPLATE_CATS } from './forms.js';
 import { PROGRAMS, isFree, isUnlocked, startedAt, programName, programDesc } from './programs.js';
-import { isPro, isTrial, daysLeft, canTrial, buyLink } from './pro.js';
+import { isPro, isTrial, daysLeft, canTrial } from './pro.js';
 import * as Ch from './challenges.js';
 import { pending as scratchPending } from './scratch.js';
 import {
@@ -1086,8 +1086,8 @@ export function proPanel(s, ui = {}) {
     <article class="panel pro-panel">
       <div class="panel-head"><h3>${icon('star')}${t('pro.title')}</h3>${isPro() ? `<span class="tag pro">${isTrial() ? t('pro.trial_tag', { n: daysLeft() }) : t('pro.active_tag')}</span>` : ''}</div>
       ${isPro()
-        ? `<p class="muted">${t(isTrial() ? 'pro.trial_until' : 'pro.active_until', { date: until })}</p><div class="btn-row"><button class="btn sm" data-action="pro-open">${icon('key')}${t('pro.extend')}</button></div>`
-        : `<p class="muted">${t('pro.pitch')}</p><div class="btn-row">${canTrial() ? `<button class="btn sm primary" data-action="pro-trial">${icon('zap')}${t('pro.try')}</button>` : `<a class="btn sm primary" href="${buyLink('year')}" target="_blank" rel="noopener">${icon('star')}${t('pro.subscribe')}</a>`}<button class="btn sm ghost" data-action="pro-open">${t('pro.see_plans')}</button></div>`}
+        ? `<p class="muted">${t(isTrial() ? 'pro.trial_until' : 'pro.active_until', { date: until })}</p><div class="btn-row"><button class="btn sm" data-action="pro-open">${icon('key')}${t('pro.extend')}</button>${isSignedIn() && !isTrial() ? `<button class="btn sm ghost" data-action="pro-portal">${t('pay.manage')}</button>` : ''}</div>`
+        : `<p class="muted">${t('pro.pitch')}</p><div class="btn-row">${canTrial() ? `<button class="btn sm primary" data-action="pro-trial">${icon('zap')}${t('pro.try')}</button>` : `<button class="btn sm primary" data-action="pro-buy" data-plan="year">${icon('star')}${t('pro.subscribe')}</button>`}<button class="btn sm ghost" data-action="pro-open">${t('pro.see_plans')}</button></div>`}
       <div class="panel-head" style="margin-top:14px"><h3>${icon('gift')}${t('ref.title')}</h3></div>
       <p class="muted">${t('ref.rule')}</p>
       ${isSignedIn() ? `

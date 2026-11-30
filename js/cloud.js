@@ -48,7 +48,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 function messageFor(code, status, data) {
-  const known = { resend_wait: 'verify.wait', mail_unavailable: 'verify.mail_down', email_not_verified: 'verify.need', invalid_token: 'verify.invalid', invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
+  const known = { billing_unavailable: 'pay.unavailable', already_lifetime: 'pay.lifetime', stripe_error: 'pay.error', no_customer: 'pay.no_sub', bad_signature: 'pay.error', resend_wait: 'verify.wait', mail_unavailable: 'verify.mail_down', email_not_verified: 'verify.need', invalid_token: 'verify.invalid', invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
   if (code === 'too_many_attempts') return t('cloud.err_locked', { min: Math.max(1, Math.ceil((data?.details?.retryAfter || 60) / 60)) });
   return known[code] ? t(known[code]) : `${t('cloud.err_server')} (${status})`;
 }
@@ -455,3 +455,7 @@ export async function refreshAccount() {
   if (was !== cloud().verified) { save(); return true; }
   return false;
 }
+
+// ---------- Paiement du Pro (Stripe) ----------
+export const checkout = (plan) => api('/billing/checkout', { method: 'POST', body: { plan } });
+export const billingPortal = () => api('/billing/portal', { method: 'POST' });
