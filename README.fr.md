@@ -2,8 +2,8 @@
 
 **Momentum** est une application web installable (PWA) pour suivre ses habitudes, organiser ses tâches et visualiser ses progrès, dans une interface minimaliste (sombre ou claire) avec un **fond animé**. Sans compte, sans serveur : vos données restent sur votre appareil.
 
-👉 **Page vitrine :** https://elalamiz605-tech.github.io/suivi-habitudes/
-👉 **Application :** https://elalamiz605-tech.github.io/suivi-habitudes/app.html
+👉 **Page vitrine :** https://momentum-habits.com/
+👉 **Application :** https://momentum-habits.com/app.html
 
 ![Page Aujourd'hui](assets/apercu.jpg)
 

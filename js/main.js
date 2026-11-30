@@ -35,6 +35,9 @@ const VIEWS = { today: V.viewToday, habits: V.viewHabits, habit: V.viewHabit, pr
 const TITLE_KEY = { review: 'review.title', programs: 'prg.title' };
 
 const viewEl = document.getElementById('view');
+// Adresse publique de l'app, déduite de la page : suit le domaine sans rien changer au code.
+const SITE = new URL('./', location.href).href.split(/[?#]/)[0];
+const SITE_LABEL = SITE.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const ui = { pushOn: false, buddies: [], groupsBusy: false, groupsAt: 0, speaking: false, inviteCode: '', habitCat: '', taskQ: '', taskPrio: '', taskProj: '', taskSort: 'prio', stamp: '', yearStage: 0, aiBusy: false, aiError: '', obPicks: new Set([0, 1, 10]), obName: '' };
 let route = currentRoute();
 let entering = true;
@@ -207,7 +210,7 @@ async function shareWeek() {
     g.fillStyle = '#9a9cab'; g.textAlign = 'right'; g.fillText(`${x.ok}/${x.req}`, W - 80, y); g.textAlign = 'left';
   });
   g.fillStyle = '#ff7a59'; g.font = '500 34px "Martian Mono", ui-monospace, monospace'; g.fillText('momentum · never miss twice', 80, H - 120);
-  g.fillStyle = '#7b6cff'; g.textAlign = 'right'; g.font = '500 30px "Host Grotesk", system-ui, sans-serif'; g.fillText('elalamiz605-tech.github.io/suivi-habitudes', W - 80, H - 120); g.textAlign = 'left';
+  g.fillStyle = '#7b6cff'; g.textAlign = 'right'; g.font = '500 30px "Host Grotesk", system-ui, sans-serif'; g.fillText(SITE_LABEL, W - 80, H - 120); g.textAlign = 'left';
   const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
   const file = new File([blob], `momentum-semaine-${r.week.key}.png`, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Momentum' }); return; } catch (_) { /* annulé */ } }
@@ -294,7 +297,7 @@ async function shareYear() {
   g.fillStyle = '#7b6cff';
   g.textAlign = 'right';
   g.font = '500 26px "Host Grotesk", system-ui, sans-serif';
-  g.fillText('elalamiz605-tech.github.io/suivi-habitudes', W - 64, H - 64);
+  g.fillText(SITE_LABEL, W - 64, H - 64);
   const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
   const file = new File([blob], `momentum-annee-${dateKey(today())}.png`, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -499,12 +502,12 @@ const actions = {
   'pro-trial': () => { Pro.startTrial(); },
   async 'ref-copy'() { const c = st().settings.referral.code; try { await navigator.clipboard.writeText(c); toast(t('common.copied')); } catch (_) { toast(c); } },
   async 'app-share'() {
-    const text = t('about.share_text', { url: 'https://elalamiz605-tech.github.io/suivi-habitudes/' });
+    const text = t('about.share_text', { url: SITE });
     if (navigator.share) { try { await navigator.share({ title: 'Momentum', text }); } catch (_) { /* annulé */ } } else { try { await navigator.clipboard.writeText(text); toast(t('common.copied')); } catch (_) { toast(text); } }
   },
   async 'ref-share'() {
     const c = st().settings.referral.code;
-    const text = t('ref.share_text', { code: c, url: 'https://elalamiz605-tech.github.io/suivi-habitudes/?ref=' + c });
+    const text = t('ref.share_text', { code: c, url: SITE + '?ref=' + c });
     if (navigator.share) { try { await navigator.share({ title: 'Momentum', text }); } catch (_) { /* annulé */ } } else { try { await navigator.clipboard.writeText(text); toast(t('common.copied')); } catch (_) { toast(text); } }
   },
   'year-stage'(el) {

@@ -1,7 +1,7 @@
 # Momentum sur Google Play : ce qu'il faut
 
 ## 1. Emballer la PWA (PWABuilder, gratuit)
-1. Aller sur https://www.pwabuilder.com, entrer `https://elalamiz605-tech.github.io/suivi-habitudes/app.html`, cliquer **Package for stores → Android**.
+1. Aller sur https://www.pwabuilder.com, entrer `https://momentum-habits.com/app.html`, cliquer **Package for stores → Android**.
 2. Options : Package ID `tech.elalamiz605.momentum`, App name `Momentum`, Launcher name `Momentum`, Display `standalone`, Status bar et Nav bar `#090a0c`, Signing key `Create new` (garder le fichier `.keystore` et ses mots de passe en lieu sûr : ils servent à toutes les mises à jour).
 3. Télécharger le zip : il contient `app-release-bundle.aab` (à envoyer sur Play) et `assetlinks.json`.
 4. Copier `assetlinks.json` dans le dossier `.well-known/` du dépôt `suivi-habitudes` (créer le dossier), commit, push. Sans ce fichier, l'app s'ouvre avec une barre de navigateur.
@@ -32,7 +32,7 @@ Momentum vous aide à tenir vos habitudes et à organiser vos tâches, sans jama
 Sans compte, rien ne quitte votre téléphone. Pas de pub, pas de traceurs.
 
 **Catégorie** : Productivité. **Classification** : Tout public.
-**Politique de confidentialité** : https://elalamiz605-tech.github.io/suivi-habitudes/privacy.html
+**Politique de confidentialité** : https://momentum-habits.com/privacy.html
 **E-mail de contact** : elalamiz605@gmail.com
 
 **Captures d'écran** : 4 à 8 captures de téléphone (1080×1920 ou proches), par exemple Aujourd'hui, Habitudes, Mon année, Bilan, Programmes, Routine en cours. Icône 512×512 : `assets/icons/icon-512.png`. Image de présentation 1024×500 à créer.
