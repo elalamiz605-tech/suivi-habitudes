@@ -373,7 +373,7 @@ export function computeXP(s) {
     if (x.status === 'done') xp += TASK_XP[x.priority] || 10;
     xp += x.subtasks.filter((y) => y.done).length * 3;
   }
-  return xp + s.profile.perfectDays.length * 25 + journalCount(s.habits) * 2;
+  return xp + s.profile.perfectDays.length * 25 + journalCount(s.habits) * 2 + (s.profile.bonusXP || 0);
 }
 
 export function levelFor(xp) {

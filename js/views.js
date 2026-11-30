@@ -12,6 +12,7 @@ import { timer, TEMPLATES, TEMPLATE_CATS } from './forms.js';
 import { PROGRAMS, isFree, isUnlocked, startedAt, programName, programDesc } from './programs.js';
 import { isPro, isTrial, daysLeft, canTrial, buyLink } from './pro.js';
 import * as Ch from './challenges.js';
+import { pending as scratchPending } from './scratch.js';
 import {
   esc, dateKey, today, addDays, addMonths, startOfMonth, startOfWeek, weekday, parseKey, fmtFull, fmtShort, fmtMonth, fmtDateTime, fmtClock,
   weekdays, weekdaysShort, pct, norm, relativeDue as relative,
@@ -215,6 +216,7 @@ export function viewToday(s, ui = {}) {
     ${metric({ label: t('today.tasks_todo'), value: `<b>${focus.length}</b>`, sub: overdue ? t('today.of_overdue', { n: overdue }) : '', tone: overdue ? 'warn' : '' })}
   </section>
 
+  ${scratchBanner(s)}
   ${overloadCard(s)}
   ${challengeCards(s)}
   ${s.routines?.length ? routinesStrip(s, k) : ''}
@@ -989,6 +991,7 @@ export function viewReview(s, ui = {}) {
     </div>
     <div class="head-actions"><button class="btn primary" data-action="share-week">${icon('share')}${t('review.share')}</button><a class="btn" href="#/stats">${icon('chart')}${t('nav.stats')}</a></div>
   </header>
+  ${scratchBanner(s)}
 
   <section class="band" aria-label="${t('stats.key')}">
     ${metric({ label: t('review.rate'), value: `<b>${r.cur === null ? '—' : Math.round(r.cur * 100)}</b><span>%</span>`, sub: trend === null ? t('review.no_prev') : t('review.vs_prev', { d: (trend > 0 ? '+' : '') + trend }), tone: trend !== null && trend < -5 ? 'warn' : '' })}
@@ -1106,4 +1109,9 @@ export function overloadCard(s) {
   const o = overload(s);
   if (!o || s.settings.overloadDismissed === dateKey(today())) return '';
   return `<div class="banner overload">${icon('alert')}<div><b>${t('overload.title', { rate: pct(o.rate), n: o.count })}</b><span>${t('overload.text', { names: o.weak.map((h) => h.name).join(', '), after: pct(o.after) })}</span></div><button class="btn sm primary" data-action="overload-pause" data-ids="${o.weak.map((h) => h.id).join(',')}">${icon('pause')}${t('overload.pause')}</button><button class="icon-btn sm" data-action="overload-dismiss" aria-label="${t('today.later')}">${icon('x')}</button></div>`;
+}
+
+export function scratchBanner(s) {
+  if (!scratchPending()) return '';
+  return `<button class="banner scratch-banner" data-action="scratch-open"><span class="ticket">🎟️</span><span><b>${t('scratch.waiting')}</b><small>${t('scratch.waiting_hint')}</small></span><span class="btn sm primary">${t('scratch.open')}</span></button>`;
 }

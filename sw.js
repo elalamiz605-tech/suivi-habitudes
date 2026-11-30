@@ -1,7 +1,7 @@
 // Service worker Momentum : l'application fonctionne hors ligne.
 // Stratégie : réseau d'abord (toujours la dernière version quand on est connecté),
 // cache en secours (hors ligne). Les pages et fichiers de l'app sont pré-chargés.
-const VERSION = 'momentum-v36';
+const VERSION = 'momentum-v37';
 const SHELL = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const SHELL = [
   './js/main.js', './js/views.js', './js/forms.js', './js/logic.js', './js/store.js',
   './js/scene.js', './js/ui.js', './js/utils.js', './js/icons.js', './js/i18n.js',
   './js/i18n-ar.js', './js/crypto.js', './privacy.html', './js/programs.js', './js/affiliate.js', './vendor/qrcode.js', './js/pro.js', './js/challenges.js', './js/importers.js',
-  './js/pwa.js', './js/reminders.js', './js/backup.js', './js/insights.js', './js/year.js', './js/flux.js', './js/organic.js', './js/coach.js', './js/cloud.js',
+  './js/pwa.js', './js/reminders.js', './js/backup.js', './js/insights.js', './js/year.js', './js/flux.js', './js/organic.js', './js/scratch.js', './js/coach.js', './js/cloud.js',
   './vendor/three.module.min.js',
   './assets/favicon.svg',
   './assets/fonts/HostGrotesk-Variable.woff2',

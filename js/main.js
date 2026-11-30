@@ -17,6 +17,7 @@ import { linksFor } from './affiliate.js';
 import * as Pro from './pro.js';
 import * as Ch from './challenges.js';
 import * as Imp from './importers.js';
+import * as Scratch from './scratch.js';
 import { weeklyReview } from './insights.js';
 import { dateKey, today, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
 
@@ -122,6 +123,7 @@ function render() {
   if (route === 'settings' && C.isSignedIn() && !ui.sessions) { refreshSessions(); C.refreshReferral().then((r) => { if (r && route === 'settings') render(); }).catch(() => {}); }
   if (!C.isSignedIn()) ui.sessions = null;
   if (route === 'review' && s.settings.lastReviewWeek !== reviewWeek().key) { s.settings.lastReviewWeek = reviewWeek().key; S.save(); }
+  if (route === 'review') { const r = weeklyReview(s); if (!r.week.partial && r.cur !== null && r.cur >= 0.8 && Scratch.offer('week', r.week.key)) toast(t('scratch.offered_week')); }
 }
 
 // ---------- Mon année en 3D (vraies données) ----------
@@ -295,6 +297,7 @@ function checkRewards(silent = false) {
       toast(t('reward.perfect'));
       scene?.burst();
     }
+    if (Scratch.offer('day', k) && !silent) setTimeout(() => toast(t('scratch.offered')), 900);
   }
 
   // Badges
@@ -425,6 +428,7 @@ const actions = {
   },
   'share-year': () => shareYear(),
   'pro-open': () => F.openProModal(),
+  'scratch-open': () => F.openScratchModal({ draw: Scratch.draw, claim: Scratch.claim, label: Scratch.label, onDone: () => { scene?.burst(); render(); } }),
   'share-week': () => shareWeek(),
   'overload-pause'(el) { for (const id of el.dataset.ids.split(',')) { const h = S.findHabit(id); if (h) S.pauseHabit(h); } st().settings.overloadDismissed = dateKey(today()); S.commit(); toast(t('overload.paused')); },
   'overload-dismiss'() { st().settings.overloadDismissed = dateKey(today()); S.commit(); },

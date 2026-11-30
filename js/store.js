@@ -86,6 +86,7 @@ export function defaultSettings() {
     referral: { code: '', count: 0, granted: 0 }, // parrainage : mon code, amis inscrits, mois déjà offerts
     oneHand: false, // mode une main : actions en bas, gestes
     bgStyle: 'waves', // fond animé : waves (vagues) | organic (formes organiques)
+    scratch: { pending: '', given: [], history: [] }, // cartes à gratter : carte en attente, cartes déjà offertes, lots reçus
     focus: { sessions: 0, minutes: 0, sound: '' }, // mode focus : sessions terminées, minutes, son d'ambiance
   };
 }
@@ -195,7 +196,7 @@ export function normalize(s) {
     routines: (s.routines || []).map((r) => newRoutine({ ...r, id: r.id || uid(), habitIds: Array.isArray(r.habitIds) ? r.habitIds : [] })),
     challenges: Array.isArray(s.challenges) ? s.challenges.filter((c) => c && typeof c.id === 'string' && c.habitId) : [],
     profile: { ...base.profile, ...(s.profile || {}) },
-    settings: { ...def, ...(s.settings || {}), sync: { ...def.sync, ...((s.settings || {}).sync || {}) }, ai: { ...def.ai, ...((s.settings || {}).ai || {}) }, cloud: { ...def.cloud, ...((s.settings || {}).cloud || {}) }, pro: { ...def.pro, ...((s.settings || {}).pro || {}) }, referral: { ...def.referral, ...((s.settings || {}).referral || {}) }, focus: { ...def.focus, ...((s.settings || {}).focus || {}) }, reviews: (s.settings || {}).reviews || {} },
+    settings: { ...def, ...(s.settings || {}), sync: { ...def.sync, ...((s.settings || {}).sync || {}) }, ai: { ...def.ai, ...((s.settings || {}).ai || {}) }, cloud: { ...def.cloud, ...((s.settings || {}).cloud || {}) }, pro: { ...def.pro, ...((s.settings || {}).pro || {}) }, scratch: { ...def.scratch, ...((s.settings || {}).scratch || {}) }, referral: { ...def.referral, ...((s.settings || {}).referral || {}) }, focus: { ...def.focus, ...((s.settings || {}).focus || {}) }, reviews: (s.settings || {}).reviews || {} },
     updatedAt: s.updatedAt || new Date().toISOString(),
     version: 2,
   };

@@ -810,3 +810,56 @@ function toggleDictation(btn, textarea) {
   try { rec.start(); btn.classList.add('on'); btn.querySelector('span').textContent = t('journal.listening'); } catch (_) { rec = null; }
 }
 function stopDictation() { try { rec?.stop(); } catch (_) {} rec = null; }
+
+// ---------- Carte à gratter ----------
+
+export function openScratchModal({ draw, claim, label, onDone }) {
+  const id = draw();
+  if (!id) return;
+  open(`
+    ${head(`🎟️ ${t('scratch.title')}`)}
+    <div class="modal-body scratch-body">
+      <p class="muted">${t('scratch.hint')}</p>
+      <div class="scratch-card"><div class="scratch-prize"><b data-prize>${label(id)}</b><span>${t('scratch.prize_sub')}</span></div><canvas class="scratch-foil" width="600" height="360" aria-label="${t('scratch.hint')}"></canvas></div>
+      <p class="scratch-result" data-result hidden></p>
+    </div>
+    <footer class="modal-foot"><span class="spacer"></span><button type="button" class="btn ghost" data-close>${t('scratch.later')}</button><button type="button" class="btn primary" data-claim hidden>${icon('check')}${t('scratch.claim')}</button></footer>`,
+  (form) => {
+    const cv = form.querySelector('canvas'), g = cv.getContext('2d');
+    // Pellicule argentée
+    const grad = g.createLinearGradient(0, 0, 600, 360); grad.addColorStop(0, '#9aa0ab'); grad.addColorStop(0.5, '#c9ced6'); grad.addColorStop(1, '#8a9099');
+    g.fillStyle = grad; g.fillRect(0, 0, 600, 360);
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = -400; i < 700; i += 26) { g.fillRect(i, 0, 10, 360); }
+    g.fillStyle = '#2b3037'; g.font = '700 34px Host Grotesk, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t('scratch.scratch_here'), 300, 192);
+    g.globalCompositeOperation = 'destination-out';
+    let scratching = false, revealed = false, strokes = 0;
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (600 / r.width), y: (e.clientY - r.top) * (360 / r.height) }; };
+    const erase = (p) => { g.beginPath(); g.arc(p.x, p.y, 34, 0, Math.PI * 2); g.fill(); };
+    const ratio = () => { const d = g.getImageData(0, 0, 600, 360).data; let clear = 0; for (let i = 3; i < d.length; i += 16) if (d[i] < 40) clear++; return clear / (d.length / 16); };
+    const reveal = () => {
+      if (revealed) return; revealed = true;
+      g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 0, 600, 360);
+      cv.classList.add('gone');
+      const text = claim(id);
+      const res = form.querySelector('[data-result]'); res.textContent = text; res.hidden = false;
+      form.querySelector('[data-claim]').hidden = false; form.querySelector('[data-close]').hidden = true;
+      try { if (navigator.vibrate) navigator.vibrate([15, 40, 15, 40, 30]); } catch (_) {}
+      chime();
+      onDone?.();
+    };
+    cv.addEventListener('pointerdown', (e) => { scratching = true; cv.setPointerCapture(e.pointerId); erase(pt(e)); });
+    cv.addEventListener('pointermove', (e) => { if (!scratching) return; erase(pt(e)); if (++strokes % 6 === 0 && navigator.vibrate) navigator.vibrate(4); if (strokes % 10 === 0 && ratio() > 0.55) reveal(); });
+    const up = () => { if (!scratching) return; scratching = false; if (ratio() > 0.55) reveal(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    form.querySelector('[data-claim]').addEventListener('click', () => modal().close());
+  }, 'narrow');
+}
+
+let chimeCtx = null;
+function chime() {
+  try {
+    chimeCtx = chimeCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    [523, 659, 784, 1047].forEach((f, i) => { const o = chimeCtx.createOscillator(), gn = chimeCtx.createGain(); const t0 = chimeCtx.currentTime + i * 0.09; o.frequency.value = f; gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35); o.connect(gn).connect(chimeCtx.destination); o.start(t0); o.stop(t0 + 0.4); });
+  } catch (_) { /* audio indisponible */ }
+}
