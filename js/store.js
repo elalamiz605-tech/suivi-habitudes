@@ -88,6 +88,7 @@ export function defaultSettings() {
     bgStyle: 'waves', // fond animé : waves (vagues) | organic (formes organiques)
     scratch: { pending: '', given: [], history: [] }, // cartes à gratter : carte en attente, cartes déjà offertes, lots reçus
     focus: { sessions: 0, minutes: 0, sound: '' }, // mode focus : sessions terminées, minutes, son d'ambiance
+    reportErrors: true, // envoi anonyme des erreurs techniques (comptes Cloud uniquement)
     rules: [], // automatisations « si… alors » (Pro)
     ruleLog: {}, // règles déjà déclenchées : 'AAAA-MM-JJ|id'
     coachDismissed: '', // conseils du coach masqués pour la journée

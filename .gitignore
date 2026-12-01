@@ -1,6 +1,6 @@
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-node_modules/
 *.log
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db
+node_modules/

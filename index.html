@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-02w8EvO+X1o8FTkihjGuetLXsFWeLI/uixdOKfi+gtI=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-PI6Lf/voxRRTjJAOWmw0l7eSPig5s2bPGnLzS03ds5k=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VEey5xHICCTk3s9IJLMBF9APBWTG416n2rdTKo5xs=' 'sha256-02w8EvO+X1o8FTkihjGuetLXsFWeLI/uixdOKfi+gtI=' 'sha256-+CI6teWYan6Qga2SSOukZKeayIDtBfprMeTU2jcfXEw='; style-src 'self' 'sha256-RkJlUajKSaRmVHKNN0OiemOJwqR6IzFPJiPFpuRYvLg=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Momentum tracks your habits and tasks, day after day. No account: your data stays in your browser.">
 <meta name="theme-color" content="#07080c">
@@ -26,7 +26,7 @@ COLOUR and TYPE: nuit d'encre, indigo pour la régularité, corail pour les jour
 LAYOUT: texte en colonne à gauche sur un voile, la scène à droite et derrière ; l'appli réelle en fin de parcours.
 */
 :root {
-  --bg: #07080c; --ink: #f4f4f8; --muted: #9a9cab; --dim: #6c6e7d; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+  --bg: #07080c; --ink: #f4f4f8; --muted: #9a9cab; --dim: #8a8c9b; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
   --glass: rgba(14,15,22,.72); --indigo: #7b6cff; --coral: #ff7a59; --grad: linear-gradient(120deg, #7b6cff, #ff7a59);
   --font: 'Inter Tight', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --ease: cubic-bezier(.22,1,.36,1);
   color-scheme: dark;
@@ -310,10 +310,10 @@ h1.kinetic:hover .w { --wght: 800; }
     <div class="window rise d2">
       <div class="window-bar"><i></i><i></i><i></i><span>momentum-habits.com/app.html</span></div>
       <div class="shots" id="shots">
-        <img class="on" src="assets/vitrine/today.jpg" alt="Momentum's Today screen: daily progress, habits and priority tasks" width="1440" height="900">
-        <img src="assets/vitrine/habits.jpg" alt="Habits screen: 14-day history, streaks and success rate per habit" width="1440" height="900" loading="lazy">
-        <img src="assets/vitrine/tasks.jpg" alt="Tasks screen: To do, Doing, Done board" width="1440" height="900" loading="lazy">
-        <img src="assets/vitrine/stats.jpg" alt="Statistics screen: weekly insights, 30-day success and consistency map" width="1440" height="900" loading="lazy">
+        <img class="on" src="assets/vitrine/today.webp" alt="Momentum's Today screen: daily progress, habits and priority tasks" width="1440" height="900">
+        <img src="assets/vitrine/habits.webp" alt="Habits screen: 14-day history, streaks and success rate per habit" width="1440" height="900" loading="lazy">
+        <img src="assets/vitrine/tasks.webp" alt="Tasks screen: To do, Doing, Done board" width="1440" height="900" loading="lazy">
+        <img src="assets/vitrine/stats.webp" alt="Statistics screen: weekly insights, 30-day success and consistency map" width="1440" height="900" loading="lazy">
       </div>
     </div>
     <p class="caption" id="caption">Your day on one screen: planned habits, what's left to do and urgent tasks.</p>
@@ -325,12 +325,12 @@ h1.kinetic:hover .w { --wght: 800; }
       <p class="lead rise d1">Real screens, not mock-ups. Add Momentum to your home screen from the browser: it opens full screen, works offline and sends reminders.</p>
     </div>
     <div class="phones rise d2">
-      <figure><img src="assets/vitrine/phone-today.jpg" alt="Today screen on a phone" width="585" height="996" loading="lazy"><figcaption>Today</figcaption></figure>
-      <figure><img src="assets/vitrine/phone-year.jpg" alt="My year in 3D on a phone" width="585" height="996" loading="lazy"><figcaption>My year</figcaption></figure>
-      <figure><img src="assets/vitrine/phone-programs.jpg" alt="Programs screen on a phone" width="585" height="996" loading="lazy"><figcaption>Programs</figcaption></figure>
-      <figure><img src="assets/vitrine/phone-detail.jpg" alt="Habit detail with calendar and trend" width="585" height="996" loading="lazy"><figcaption>Habit detail</figcaption></figure>
-      <figure><img src="assets/vitrine/phone-review.jpg" alt="Sunday review on a phone" width="585" height="996" loading="lazy"><figcaption>Sunday review</figcaption></figure>
-      <figure><img src="assets/vitrine/phone-ar.jpg" alt="Today screen in Arabic, right to left" width="585" height="996" loading="lazy"><figcaption>Arabic, right to left</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-today.webp" alt="Today screen on a phone" width="585" height="996" loading="lazy"><figcaption>Today</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-year.webp" alt="My year in 3D on a phone" width="585" height="996" loading="lazy"><figcaption>My year</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-programs.webp" alt="Programs screen on a phone" width="585" height="996" loading="lazy"><figcaption>Programs</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-detail.webp" alt="Habit detail with calendar and trend" width="585" height="996" loading="lazy"><figcaption>Habit detail</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-review.webp" alt="Sunday review on a phone" width="585" height="996" loading="lazy"><figcaption>Sunday review</figcaption></figure>
+      <figure><img src="assets/vitrine/phone-ar.webp" alt="Today screen in Arabic, right to left" width="585" height="996" loading="lazy"><figcaption>Arabic, right to left</figcaption></figure>
     </div>
   </section>
 

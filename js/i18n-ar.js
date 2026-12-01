@@ -171,6 +171,7 @@ export const AR = {
   'tpl.u_sessions': 'جلسات', 'aff.title': 'لمساعدتك', 'aff.note': 'روابط تسويق بالعمولة: عمولة صغيرة لـ Momentum دون تكلفة إضافية عليك',
   'about.feedback': 'إرسال رأيي', 'about.feedback_subject': 'رأيي', 'about.privacy': 'الخصوصية',
   'common.ok': 'حسنًا',
+  'settings.report_errors': 'ساعد في إصلاح الأخطاء', 'settings.report_errors_hint': 'يرسل بشكل مجهول الرسالة التقنية لعطل ما (لا عاداتك ولا بريدك أبدًا). يمكنك إيقافه.',
   'pay.hint': 'دفع آمن بالبطاقة تديره Stripe. يُفعَّل Pro تلقائيًا دون رمز.', 'pay.need_account': 'أنشئ حساب Momentum Cloud أولًا لشراء Pro.', 'pay.unavailable': 'الدفع عبر الإنترنت غير متاح بعد. سيُفتح بريد لطلب الرمز.', 'pay.lifetime': 'لديك Pro مدى الحياة بالفعل.', 'pay.error': 'تعذّر بدء الدفع. حاول مرة أخرى بعد قليل.', 'pay.no_sub': 'لا يوجد اشتراك في هذا الحساب.', 'pay.manage': 'إدارة اشتراكي', 'pay.thanks': 'شكرًا! يجري تفعيل Pro، بضع ثوانٍ…',
   'verify.banner_title': 'أكّد بريدك الإلكتروني', 'verify.banner': 'لفتح المجموعات ومكافآت الدعوة.', 'verify.resend': 'إعادة إرسال الرابط', 'verify.sent': 'أُرسل البريد. تحقق من مجلد الرسائل غير المرغوب فيها أيضًا.', 'verify.done': 'تم تأكيد البريد، شكرًا!', 'verify.invalid': 'هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا من التطبيق.', 'verify.wait': 'انتظر دقيقة قبل إعادة الإرسال.', 'verify.mail_down': 'تعذّر الإرسال الآن. حاول لاحقًا.', 'verify.need': 'أكّد بريدك الإلكتروني لاستخدام هذه الميزة.',
   'coachp.title': 'مدرّب اليوم', 'coachp.do': 'تم', 'coachp.notify_title': 'لا تفوّت مرتين',

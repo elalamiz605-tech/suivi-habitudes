@@ -355,14 +355,14 @@ h3 { font-size: 14px; }
   width: 28px; height: 38px; padding: 0; border-radius: 5px; border: 1px solid var(--line-2); background: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: background 0.2s, border-color 0.2s;
 }
-.cell span { font: 500 9px var(--mono); color: var(--text-3); }
+.cell::before { content: attr(data-wd); font: 500 9px var(--mono); color: var(--text-3); }
 .cell em { font: 500 11.5px var(--mono); font-style: normal; color: var(--text-2); }
 .cell:hover { border-color: var(--text-3); }
 .cell.done { background: var(--signal); border-color: var(--signal); }
-.cell.done span, .cell.done em { color: var(--signal-ink); }
+.cell.done::before, .cell.done em { color: var(--signal-ink); }
 .cell.part { background: var(--signal-soft); border-color: rgba(255, 91, 58, 0.45); }
 .cell.miss { border-style: dashed; border-color: #4a4f57; }
-.cell.off { opacity: 0.35; border-color: var(--line); }
+.cell.off { border-color: var(--line); color: var(--text-3); } .cell.off em, .cell.off::before { color: var(--text-3); }
 .cell.is-today { outline: 1px solid var(--text-3); outline-offset: 2px; }
 
 .hr-stats { display: flex; gap: 20px; }
@@ -703,12 +703,12 @@ dialog[open] .modal-card, dialog[open] .palette-card { animation: dialog-in 0.18
   --line-2: #d0d5dc;
   --text: #16181d;
   --text-2: #4d5460;
-  --text-3: #7b828e;
-  --signal: #e8492a;
+  --text-3: #5f6672;
+  --signal: #c9381a;
   --signal-ink: #ffffff;
   --signal-soft: rgba(232, 73, 42, 0.14);
-  --warn: #b7791f;
-  --danger: #d6453a;
+  --warn: #8f5a0c;
+  --danger: #c23a30;
   --donut-1: #c8cdd5; --donut-2: #5b6270; --hover: rgba(0, 0, 0, 0.04); --hover-2: rgba(0, 0, 0, 0.025); --border-hover: #aab1bb; --press: #e4e7ec; --bar: #b9bfc8; --hm-none: #eef0f3; --hm-0: #e1e4e9; --miss: #b4bac3; --shadow: rgba(20, 24, 32, 0.22); --backdrop: rgba(30, 34, 40, 0.45); --sidebar: rgba(255, 255, 255, 0.94);
   color-scheme: light;
 }
@@ -719,9 +719,9 @@ dialog[open] .modal-card, dialog[open] .palette-card { animation: dialog-in 0.18
 }
 :root[data-theme="light"] ::selection { background: rgba(232, 73, 42, 0.25); color: inherit; }
 :root[data-theme="light"] .field input[type=time], :root[data-theme="light"] .field input[type=date], :root[data-theme="light"] .field input[type=number] { color-scheme: light; }
-:root[data-theme="light"] .btn.primary:hover { background: #f05a3b; border-color: #f05a3b; }
-:root[data-theme="light"] .btn.primary:active { background: #d9401f; }
-:root[data-theme="light"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b828e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+:root[data-theme="light"] .btn.primary:hover { background: #b2301a; border-color: #b2301a; }
+:root[data-theme="light"] .btn.primary:active { background: #9a2915; }
+:root[data-theme="light"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6672' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 
 /* Variables de thème appliquées aux couleurs qui étaient codées en dur */
 .sidebar { background: var(--sidebar); }
@@ -774,8 +774,8 @@ dialog[open] .modal-card, dialog[open] .palette-card { animation: dialog-in 0.18
 .habit-item.is-quit .check.on > .ic { color: var(--bg); }
 
 .dot.skip, .cell.skip { border-style: dotted; border-color: var(--text-3); background: var(--hover); }
-.dot.skip span, .cell.skip span { color: var(--text-2); }
-.dot.off { opacity: 0.35; border-color: var(--line); }
+.dot.skip span, .cell.skip::before { color: var(--text-2); }
+.dot.off { border-color: var(--line); color: var(--text-3); }
 .habit-row.is-paused .hr-main, .habit-row.is-paused .strip, .habit-row.is-paused .hr-stats { opacity: 0.55; }
 .hr-notes .ic { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }
 .hr-title h3 .tag { margin-left: 8px; font-weight: 400; vertical-align: middle; }
@@ -1121,7 +1121,7 @@ body.introducing .bg-veil, body.introducing .sidebar, body.introducing .view { v
 .cal-day.mini em { color: var(--text); }
 .cal-day.part { background: var(--signal-soft); border-color: rgba(255, 91, 58, 0.45); }
 .cal-day.miss { border-style: dashed; border-color: #4a4f57; }
-.cal-day.off, .cal-day.before { opacity: 0.35; border-color: var(--line); }
+.cal-day.off, .cal-day.before { border-color: var(--line); color: var(--text-3); }
 .cal-day.future { opacity: 0.18; pointer-events: none; }
 .cal-day.skip em { color: var(--text-3); text-decoration: line-through; }
 .cal-day.is-today { outline: 1px solid var(--text-3); outline-offset: 2px; }

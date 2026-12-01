@@ -290,7 +290,7 @@ function habitStrip(h) {
     const v = L.valueOn(h, k);
     let cls = dayCellClass(h, d, k, i === 13);
     if (i === 13) cls += ' is-today';
-    return `<button class="cell ${cls}" data-action="toggle-day" data-id="${h.id}" data-key="${k}" title="${fmtFull(d)}${h.kind === 'count' ? ` · ${v}/${h.target}` : ''}" aria-label="${esc(h.name)}, ${fmtFull(d)}"><span>${cls.startsWith('skip') ? '↷' : WS[weekday(d)]}</span><em>${d.getDate()}</em></button>`;
+    return `<button class="cell ${cls}" data-action="toggle-day" data-id="${h.id}" data-key="${k}" title="${fmtFull(d)}${h.kind === 'count' ? ` · ${v}/${h.target}` : ''}" aria-label="${esc(h.name)}, ${fmtFull(d)}" data-wd="${cls.startsWith('skip') ? '↷' : esc(WS[weekday(d)])}"><em>${d.getDate()}</em></button>`;
   }).join('')}</div>`;
 }
 
@@ -819,6 +819,8 @@ export function viewSettings(s, ui = {}) {
       <p class="muted">${t('cloud.signed_in_hint')}</p>
       <p class="e2e-line ${e2eOn() ? 'on' : ''}">${icon(e2eOn() ? 'lock' : 'alert')}${t(e2eOn() ? 'e2e.on' : 'e2e.off')}</p>
       <label class="switch"><input type="checkbox" data-setting="cloudAuto" ${st.cloud.auto !== false ? 'checked' : ''}><span class="track"></span><span>${t('cloud.auto')}</span></label>
+      <label class="switch"><input type="checkbox" data-setting="reportErrors" ${st.reportErrors !== false ? 'checked' : ''}><span class="track"></span><span>${t('settings.report_errors')}</span></label>
+      <p class="muted">${t('settings.report_errors_hint')}</p>
       <div class="btn-row">
         <button class="btn" data-action="cloud-push">${icon('upload')}${t('settings.sync_push')}</button>
         <button class="btn" data-action="cloud-pull">${icon('download')}${t('settings.sync_pull')}</button>

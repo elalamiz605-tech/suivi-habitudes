@@ -19,6 +19,7 @@ import * as Ch from './challenges.js';
 import * as Imp from './importers.js';
 import * as Scratch from './scratch.js';
 import * as R from './rules.js';
+import { startErrorReports } from './errors.js';
 import { weeklyReview } from './insights.js';
 import { dateKey, today, addDays, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
 
@@ -705,6 +706,7 @@ viewEl.addEventListener('input', (e) => {
 
 const settingHandlers = {
   name: (el) => { S.updateSettings({ name: el.value.trim() }); C.syncProfile(); },
+  reportErrors(el) { S.updateSettings({ reportErrors: el.checked }); },
   oneHand(el) { S.updateSettings({ oneHand: el.checked }); document.body.classList.toggle('one-hand', el.checked); },
   bgStyle(el) { S.updateSettings({ bgStyle: el.value }); if (scene) { scene.setMotion(false); scene = null; } startScene(); },
   motion(el) {
@@ -1057,6 +1059,7 @@ splash();
 startScene();
 initPWA();
 startReminders();
+startErrorReports();
 B.dailySnapshot();
 B.autoSync('start');
 C.autoCloud('start');
