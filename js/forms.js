@@ -11,7 +11,7 @@ import * as Pro from './pro.js';
 import * as Ch from './challenges.js';
 import * as Snd from './sounds.js';
 import * as R from './rules.js';
-import { groupCreate, groupJoin, isSignedIn, isVerified, checkout, billingPortal } from './cloud.js';
+import { groupCreate, groupJoin, isSignedIn, isVerified, checkout, billingPortal, serverTrial, serverRedeem } from './cloud.js';
 
 const modal = () => document.getElementById('modal');
 
@@ -742,6 +742,17 @@ export function deleteTask(x) {
 
 // ---------- Momentum Pro ----------
 
+/** Essai Pro : enregistré sur le compte quand on est connecté avec un e-mail confirmé (le serveur ouvre alors
+ *  aussi les groupes et le coach) ; sinon, essai sur l'appareil. */
+export async function startProTrial() {
+  if (!isSignedIn() || !isVerified()) { Pro.startTrial(); return; }
+  try { await serverTrial(); toast(t('pro.trial_started')); }
+  catch (e) {
+    if (e.code === 'trial_used') { store.state.settings.pro.trialUsed = true; commit(); }
+    toast(e.message);
+  }
+}
+
 export function openProModal(feature = '') {
   const plans = [['year', Pro.PRO_PRICE.year, t('pro.per_year'), t('pro.year_note')], ['month', Pro.PRO_PRICE.month, t('pro.per_month'), ''], ['life', Pro.PRO_PRICE.life, t('pro.once'), '']];
   open(`
@@ -758,11 +769,17 @@ export function openProModal(feature = '') {
       </details>
     </div>`,
   (form) => {
-    form.querySelector('[data-trial]')?.addEventListener('click', () => { Pro.startTrial(); modal().close(); });
+    form.querySelector('[data-trial]')?.addEventListener('click', () => { startProTrial(); modal().close(); });
     form.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => buyPlan(b.dataset.plan)));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = form.querySelector('[data-error]');
+      // Connecté : le serveur vérifie le code (une seule fois, tous comptes confondus) ; sinon, vérification locale.
+      if (isSignedIn()) {
+        try { const r = await serverRedeem(form.code.value); toast(t('pro.activated', { days: r.days })); modal().close(); }
+        catch (x) { err.textContent = x.message; err.hidden = false; }
+        return;
+      }
       if (await Pro.redeem(form.code.value)) { modal().close(); return; }
       err.textContent = t('pro.bad_code'); err.hidden = false;
     });

@@ -48,7 +48,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 function messageFor(code, status, data) {
-  const known = { billing_unavailable: 'pay.unavailable', already_lifetime: 'pay.lifetime', stripe_error: 'pay.error', no_customer: 'pay.no_sub', bad_signature: 'pay.error', resend_wait: 'verify.wait', mail_unavailable: 'verify.mail_down', email_not_verified: 'verify.need', invalid_token: 'verify.invalid', invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid' };
+  const known = { billing_unavailable: 'pay.unavailable', already_lifetime: 'pay.lifetime', stripe_error: 'pay.error', no_customer: 'pay.no_sub', bad_signature: 'pay.error', resend_wait: 'verify.wait', mail_unavailable: 'verify.mail_down', email_not_verified: 'verify.need', invalid_token: 'verify.invalid', invalid_code: 'groups.invalid', group_full: 'groups.full', too_many_groups: 'groups.too_many', email_taken: 'cloud.err_taken', invalid_credentials: 'cloud.err_credentials', invalid_recovery: 'recovery.err_code', validation_error: 'cloud.err_validation', version_conflict: 'cloud.err_conflict', payload_too_large: 'cloud.err_large', totp_required: 'twofa.required', totp_invalid: 'twofa.invalid', pro_required: 'pro.required', trial_used: 'pro.trial_used', bad_code: 'pro.bad_code', code_used: 'pro.bad_code' };
   if (code === 'too_many_attempts') return t('cloud.err_locked', { min: Math.max(1, Math.ceil((data?.details?.retryAfter || 60) / 60)) });
   return known[code] ? t(known[code]) : `${t('cloud.err_server')} (${status})`;
 }
@@ -405,18 +405,37 @@ export async function refreshReferral() {
   const changed = ref.code !== r.code || ref.count !== r.count;
   Object.assign(ref, { code: r.code, count: r.count });
   applyServerPro(r.proUntil);
+  // Essai commencé sur l'appareil avant d'avoir un compte : on l'enregistre sur le compte pour les groupes et le coach.
+  const pro = store.state.settings.pro;
+  if (!r.proUntil && pro.source === 'trial' && pro.until > new Date().toISOString() && isVerified()) serverTrial().catch(() => {});
   if (changed) save();
   return r;
 }
 
-/** Si le serveur connaît une date Pro plus lointaine (parrainage, achat), on l'adopte. */
-function applyServerPro(proUntil) {
+/** Si le serveur connaît une date Pro plus lointaine (parrainage, achat, essai, code), on l'adopte. */
+function applyServerPro(proUntil, source = 'referral', quiet = false) {
   if (!proUntil) return;
   const pro = store.state.settings.pro;
   if (!pro.until || proUntil > pro.until) {
     const days = Math.ceil((new Date(proUntil).getTime() - Math.max(Date.now(), new Date(pro.until || 0).getTime())) / 864e5);
-    if (days > 0) { grantPro(days, 'referral'); toast(t('pro.granted', { days })); }
+    if (days > 0) { grantPro(days, source); if (!quiet) toast(t('pro.granted', { days })); }
   }
+}
+
+/** Essai de 7 jours enregistré sur le compte (le serveur ne l'accorde qu'une fois). */
+export async function serverTrial() {
+  const r = await api('/me/pro/trial', { method: 'POST' });
+  store.state.settings.pro.trialUsed = true;
+  applyServerPro(r.proUntil, 'trial', true);
+  save();
+  return r;
+}
+
+/** Code d'activation vérifié par le serveur : chaque code ne sert qu'une fois, tous comptes confondus. */
+export async function serverRedeem(code) {
+  const r = await api('/me/pro/redeem', { method: 'POST', body: { code } });
+  applyServerPro(r.proUntil, 'code', true);
+  return r;
 }
 
 // ---------- Groupes (Pro) ----------

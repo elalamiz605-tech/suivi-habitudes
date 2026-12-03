@@ -508,7 +508,7 @@ const actions = {
   'challenge-joker'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.useJoker(c); },
   'challenge-quit'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c && confirm(t('stake.quit_confirm'))) Ch.quit(c); },
   'challenge-dismiss'(el) { const c = Ch.all().find((x) => x.id === el.dataset.id); if (c) Ch.dismiss(c); },
-  'pro-trial': () => { Pro.startTrial(); },
+  'pro-trial': () => { F.startProTrial(); },
   'pro-buy'(el) { F.buyPlan(el.dataset.plan); },
   'pro-portal'() { F.manageSubscription(); },
   async 'ref-copy'() { const c = st().settings.referral.code; try { await navigator.clipboard.writeText(c); toast(t('common.copied')); } catch (_) { toast(c); } },
