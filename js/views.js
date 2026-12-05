@@ -934,7 +934,7 @@ export function viewSettings(s, ui = {}) {
       <div class="about-links">
         <a href="https://github.com/elalamiz605-tech/suivi-habitudes/commits/main" target="_blank" rel="noopener">${icon('sparkle')}${t('about.whatsnew')}</a>
         <a href="privacy.html" target="_blank" rel="noopener">${icon('lock')}${t('about.privacy')}</a>
-        <a href="https://github.com/elalamiz605-tech/momentum-cloud/blob/main/SECURITY.md" target="_blank" rel="noopener">${icon('alert')}${t('about.security')}</a>
+        <a href="https://github.com/elalamiz605-tech/suivi-habitudes/blob/main/SECURITY.md" target="_blank" rel="noopener">${icon('alert')}${t('about.security')}</a>
         <a href="https://github.com/elalamiz605-tech/suivi-habitudes" target="_blank" rel="noopener">${icon('external')}${t('about.source')}</a>
         <a href="index.html" target="_blank" rel="noopener">${icon('globe')}${t('about.website')}</a>
       </div>

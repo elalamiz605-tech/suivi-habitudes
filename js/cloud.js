@@ -1,5 +1,5 @@
 // Momentum Cloud (optionnel) : compte, synchronisation entre appareils.
-// Le serveur : https://github.com/elalamiz605-tech/momentum-cloud
+// Le serveur : Momentum Cloud (https://momentum-cloud.onrender.com), dépôt privé.
 import { store, save, replaceState, normalize } from './store.js';
 import * as L from './logic.js';
 import * as X from './crypto.js';

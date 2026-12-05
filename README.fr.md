@@ -48,7 +48,7 @@
 - **Rappels push appli fermée** (iPhone compris une fois installée) : chaque appareil s'abonne, le serveur envoie les rappels et le récap du soir à la bonne heure dans votre fuseau.
 - **Défi à deux** : un code d'invitation à 6 caractères lie deux comptes ; chacun voit la journée de l'autre (fait/total, journée complète, meilleure série) sur la page Aujourd'hui, rien de plus.
 - **Coach IA sans clé** : quand le serveur en a une, le bilan est rédigé côté serveur.
-- Serveur : [momentum-cloud](https://github.com/elalamiz605-tech/momentum-cloud) (Node.js, Express, PostgreSQL). L'adresse du serveur est modifiable dans les réglages pour l'héberger soi-même. Les clés locales (gist, Claude) ne quittent jamais l'appareil.
+- Serveur : Momentum Cloud (Node.js, Express, PostgreSQL, dépôt privé). L'adresse du serveur est modifiable dans les réglages pour l'héberger soi-même. Les clés locales (gist, Claude) ne quittent jamais l'appareil.
 
 ### 💾 Sauvegarde et synchronisation (sans compte)
 - **Export / import JSON**, **partage** de la sauvegarde (Web Share sur mobile).
