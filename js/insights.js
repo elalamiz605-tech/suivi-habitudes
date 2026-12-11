@@ -18,6 +18,32 @@ function rangeRate(habits, from, to) {
   return req ? ok / req : null;
 }
 
+/**
+ * Réussite par jour de la semaine sur les 8 dernières semaines (56 jours, jusqu'à hier).
+ * Renvoie null tant qu'aucun jour faible ne ressort : moins de 4 jours notés, ou moins de 15 points d'écart.
+ * Sert à l'analyse de la semaine et à la carte « Mon jour faible », qui affichent ainsi les mêmes chiffres.
+ */
+export function weekdayProfile(s) {
+  const habits = s.habits.filter((h) => !h.archived);
+  if (!habits.length) return null;
+  const tday = today();
+  const byDay = [...Array(7)].map(() => ({ ok: 0, req: 0 }));
+  for (let i = 1; i <= 56; i++) {
+    const d = addDays(tday, -i);
+    const { req, done } = L.dayStats(habits, d);
+    byDay[weekday(d)].req += req;
+    byDay[weekday(d)].ok += done;
+  }
+  const rates = byDay.map((x) => (x.req >= 3 ? x.ok / x.req : null));
+  const rated = rates.map((r, i) => ({ i, r })).filter((x) => x.r !== null);
+  if (rated.length < 4) return null;
+  const weak = [...rated].sort((a, b) => a.r - b.r)[0];
+  const strong = [...rated].sort((a, b) => b.r - a.r)[0];
+  if (strong.r - weak.r < 0.15) return null;
+  const rest = byDay.reduce((a, x, i) => (i === weak.i ? a : { ok: a.ok + x.ok, req: a.req + x.req }), { ok: 0, req: 0 });
+  return { rates, weak, strong, others: rest.req ? rest.ok / rest.req : null, from: addDays(tday, -56), to: addDays(tday, -1) };
+}
+
 export function weeklyInsights(s) {
   const habits = s.habits.filter((h) => !h.archived);
   const out = [];
@@ -35,21 +61,10 @@ export function weeklyInsights(s) {
   }
 
   // Jour de la semaine le plus faible / le plus fort sur 8 semaines
-  const byDay = [...Array(7)].map(() => ({ ok: 0, req: 0 }));
-  for (let i = 1; i <= 56; i++) {
-    const d = addDays(tday, -i);
-    const { req, done } = L.dayStats(habits, d);
-    byDay[weekday(d)].req += req;
-    byDay[weekday(d)].ok += done;
-  }
-  const rated = byDay.map((x, i) => ({ i, r: x.req >= 3 ? x.ok / x.req : null })).filter((x) => x.r !== null);
-  if (rated.length >= 4) {
-    const weak = [...rated].sort((a, b) => a.r - b.r)[0];
-    const strong = [...rated].sort((a, b) => b.r - a.r)[0];
-    if (strong.r - weak.r >= 0.15) {
-      out.push(t('insight.weak_day', { day: weekdayLong(weak.i), rate: pc(weak.r) }));
-      out.push(t('insight.strong_day', { day: weekdayLong(strong.i), rate: pc(strong.r) }));
-    }
+  const wp = weekdayProfile(s);
+  if (wp) {
+    out.push(t('insight.weak_day', { day: weekdayLong(wp.weak.i), rate: pc(wp.weak.r) }));
+    out.push(t('insight.strong_day', { day: weekdayLong(wp.strong.i), rate: pc(wp.strong.r) }));
   }
 
   // Séries en jeu aujourd'hui

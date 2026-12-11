@@ -786,6 +786,7 @@ dialog[open] .modal-card, dialog[open] .palette-card { animation: dialog-in 0.18
 .insights { margin-top: 16px; }
 .insight-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
 .insight-list li::marker { color: var(--signal); }
+.insight-share { margin-top: 16px; }
 .mood-line { margin-top: 16px !important; display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .mood-line b { color: var(--text); font-family: var(--mono); }
 

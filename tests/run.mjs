@@ -125,6 +125,57 @@ for (const theme of ['dark', 'light']) {
   await ctx.close();
 }
 
+// ---------- 5. Carte « Mon jour faible » ----------
+section('Carte « Mon jour faible »');
+{
+  const { page, ctx, errors } = await newPage();
+  await startApp(page);
+  const out = await page.evaluate(async () => {
+    const S = await import('./js/store.js');
+    const U = await import('./js/utils.js');
+    const i18n = await import('./js/i18n.js');
+    const K = await import('./js/weak-card.js');
+    // Une habitude quotidienne, tenue tous les jours sauf le jour de la semaine d'hier : 4 fois sur 8, dont hier.
+    const tday = U.today(), wd = U.weekday(U.addDays(tday, -1)), log = {};
+    for (let i = 1; i <= 56; i++) { const d = U.addDays(tday, -i); if (U.weekday(d) !== wd || Math.ceil(i / 7) % 2 === 1) log[U.dateKey(d)] = 1; }
+    const s = S.emptyState();
+    s.habits = [S.newHabit({ name: 'Test', createdAt: U.dateKey(U.addDays(tday, -70)), log })];
+    s.settings.onboarded = true;
+    S.replaceState(s, { silent: true });
+    const st = S.store.state, r = {};
+    const d = K.weakCardData(st);
+    r.found = !!d && d.weak.i === wd && Math.round(d.weak.r * 100) === 50 && Math.round(d.others * 100) === 100;
+    r.pledge = !!d && !d.done && d.target === 65 && U.weekday(d.date) === wd && d.date > tday;
+    K.keepPledge(st, d);
+    const again = K.weakCardData(st);
+    r.kept = st.settings.weakPledge.target === 65 && U.dateKey(again.date) === st.settings.weakPledge.date;
+    // Le défi d'hier, tenu : la carte le fête une fois, puis repropose un défi.
+    st.settings.weakPledge = { day: wd, date: U.dateKey(U.addDays(tday, -1)), target: 60 };
+    const done = K.weakCardData(st);
+    r.done = done.done && Math.round(done.result * 100) === 100;
+    K.keepPledge(st, done);
+    r.once = !K.weakCardData(st).done;
+    // Le dessin, dans les quatre langues : l'arc orange est bien là, le fond reste graphite.
+    r.draw = {};
+    for (const l of ['fr', 'es', 'en', 'ar']) {
+      i18n.setLang(l);
+      const c = K.drawWeakCard(document.createElement('canvas'), done, 'momentum-habits.com');
+      const px = (x, y) => [...c.getContext('2d').getImageData(x, y, 1, 1).data];
+      const arc = px(808, 676), bg = px(540, 1850);
+      r.draw[l] = c.width === 1080 && c.height === 1920 && arc[0] > 180 && arc[2] < 140 && bg[0] < 40 && bg[1] < 40;
+    }
+    return r;
+  });
+  for (const [k, label] of [['found', 'jour faible et chiffres'], ['pledge', 'défi proposé'], ['kept', 'défi retenu après partage'], ['done', 'défi tenu reconnu'], ['once', 'défi tenu fêté une seule fois']]) out[k] ? ok(label) : fail(label);
+  for (const [l, good] of Object.entries(out.draw)) good ? ok(`dessin ${l}`) : fail(`dessin ${l}`);
+  // Le bouton de partage apparaît dans l'analyse de la semaine.
+  await page.evaluate(async () => { (await import('./js/i18n.js')).setLang('fr'); });
+  await page.goto(`${BASE}/app.html#/stats`, { waitUntil: 'load' }); await page.click('#splash-skip').catch(() => {}); await page.waitForTimeout(600);
+  (await page.locator('[data-action=share-weak]').count()) === 1 ? ok('bouton de partage sur les statistiques') : fail('bouton de partage absent des statistiques');
+  errors.length && fail('erreurs : ' + errors.join(' | '));
+  await ctx.close();
+}
+
 section('Page d\'accueil');
 {
   const { page, ctx, errors } = await newPage({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, userAgent: undefined });

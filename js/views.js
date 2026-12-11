@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import * as L from './logic.js';
 import { isPaused, currentVacation, APP_VERSION } from './store.js';
 import { weeklyInsights, moodStats, weeklyReview, reviewWeek, overload } from './insights.js';
+import { weakCardData } from './weak-card.js';
 import { hasKey, cachedReview } from './coach.js';
 import { isSignedIn, DEFAULT_URL, pushSupported, buddiesCached, deviceLabel, e2eOn, twofaOn, groupsCached, isVerified } from './cloud.js';
 import { nudges } from './proactive.js';
@@ -613,7 +614,7 @@ function heatmap(habits, weeks) {
     cols += `<div class="hm-col">${cells}</div>`;
   }
   return `
-  <div class="heatmap ${weeks > 30 ? 'year' : ''}">
+  <div class="heatmap ${weeks > 30 ? 'year' : ''}" tabindex="0" role="group" aria-label="${t('stats.regularity')}">
     <div class="hm-days"><span></span>${W.map((d, i) => `<span>${i % 2 === 0 ? d : ''}</span>`).join('')}</div>
     <div class="hm-body"><div class="hm-months" style="grid-template-columns:repeat(${weeks}, 14px)">${months}</div><div class="hm-grid">${cols}</div></div>
   </div>
@@ -653,6 +654,7 @@ export function viewStats(s) {
   const unlocked = new Set(L.BADGES.filter((b) => b.test(s)).map((b) => b.id));
   const year = s.settings.heatmap === 'year';
   const insights = weeklyInsights(s);
+  const weak = weakCardData(s);
   const mood = moodStats(habits);
   const rb = L.reboundStats(habits, 30);
   const ids = L.identities(habits);
@@ -676,6 +678,7 @@ export function viewStats(s) {
   <section class="panel insights">
     <div class="panel-head"><h3>${icon('sparkle')}${t('stats.insights')}</h3><span class="muted">${t('stats.insights_sub')}</span></div>
     <ul class="insight-list">${insights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${weak ? `<button class="btn insight-share" data-action="share-weak">${icon('share')}${t(weak.done ? 'weak.share_kept' : 'weak.share')}</button>` : ''}
   </section>
 
   <section class="grid-2">

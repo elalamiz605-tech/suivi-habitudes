@@ -92,6 +92,7 @@ export function defaultSettings() {
     rules: [], // automatisations « si… alors » (Pro)
     ruleLog: {}, // règles déjà déclenchées : 'AAAA-MM-JJ|id'
     coachDismissed: '', // conseils du coach masqués pour la journée
+    weakPledge: null, // défi de la carte « Mon jour faible » : { day (0 = lundi), date 'AAAA-MM-JJ', target (%), shown }
   };
 }
 

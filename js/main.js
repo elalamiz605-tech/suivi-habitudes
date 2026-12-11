@@ -21,6 +21,7 @@ import * as Scratch from './scratch.js';
 import * as R from './rules.js';
 import { startErrorReports } from './errors.js';
 import { weeklyReview } from './insights.js';
+import { weakCardData, drawWeakCard, keepPledge } from './weak-card.js';
 import { dateKey, today, addDays, norm, esc, prefersReducedMotion, fmtClock, fmtFull, fmtShort } from './utils.js';
 
 const NAV = [
@@ -217,6 +218,28 @@ async function shareWeek() {
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Momentum' }); return; } catch (_) { /* annulé */ } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast(t('review.story_saved'));
+}
+
+/** Image « story » 1080×1920 du jour faible et de son défi, à partager depuis les Statistiques. */
+async function shareWeakDay() {
+  const d = weakCardData(st());
+  if (!d) return;
+  // Les polices de la carte doivent être prêtes avant de dessiner dans le canvas.
+  try { await Promise.all(['700 40px "Host Grotesk"', '500 40px "Martian Mono"'].map((f) => document.fonts.load(f))); } catch (_) { /* polices de secours */ }
+  const c = drawWeakCard(document.createElement('canvas'), d, SITE_LABEL);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `momentum-jour-faible-${dateKey(today())}.png`, { type: 'image/png' });
+  let shared = false;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Momentum' }); shared = true; } catch (e) { if (e && e.name === 'AbortError') return; /* partage annulé : rien n'est enregistré */ }
+  }
+  if (!shared) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(t('weak.saved'));
+  }
+  keepPledge(st(), d);
+  S.commit();
 }
 
 // ---------- Mode une main : glisser une habitude pour la cocher (droite) ou la passer (gauche) ----------
@@ -502,6 +525,7 @@ const actions = {
   },
   'scratch-open': () => F.openScratchModal({ draw: Scratch.draw, claim: Scratch.claim, label: Scratch.label, onDone: () => { scene?.burst(); render(); } }),
   'share-week': () => shareWeek(),
+  'share-weak': () => shareWeakDay(),
   'overload-pause'(el) { for (const id of el.dataset.ids.split(',')) { const h = S.findHabit(id); if (h) S.pauseHabit(h); } st().settings.overloadDismissed = dateKey(today()); S.commit(); toast(t('overload.paused')); },
   'overload-dismiss'() { st().settings.overloadDismissed = dateKey(today()); S.commit(); },
   'challenge-new'(el) { if (!Pro.require('stake')) return; F.openChallengeModal(S.findHabit(el.dataset.id)); },
