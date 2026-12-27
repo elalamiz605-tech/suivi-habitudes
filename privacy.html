@@ -15,24 +15,29 @@
     p, li { color: var(--muted); } b { color: var(--text); }
     .meta { font-size: 14px; margin-bottom: 28px; }
     a { color: var(--signal); } hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
-    .lang { display: flex; gap: 12px; font-size: 14px; margin-bottom: 20px; }
+    .lang { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; margin-bottom: 20px; }
   </style>
 </head>
 <body>
 <main>
-  <nav class="lang"><a href="#en">English</a><a href="#fr">Français</a><a href="index.html">← Momentum</a></nav>
+  <nav class="lang"><a href="#en">English</a><a href="#fr">Français</a><a href="#es" lang="es">Español</a><a href="index.html">← Momentum</a></nav>
 
   <section id="en">
     <h1>Privacy policy</h1>
-    <p class="meta">Momentum, habit and task tracker · published by Ziad El Alami · last updated 1 December 2026 · contact: <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
+    <p class="meta">Momentum, habit and task tracker · published by Ziad El Alami · last updated 27 December 2026 · contact: <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
 
     <h2>The short version</h2>
-    <p><b>Without an account, nothing leaves your device.</b> Habits, tasks, notes and moods are stored in your browser only. There are no analytics, no trackers, no advertising cookies.</p>
+    <p>Momentum stores habits, tasks, notes and moods in your browser unless you use online features such as sync. When you visit, the host receives technical data such as your IP address and requested page to deliver and secure the site. The tracker does not use Google Analytics.</p>
+    <h2>Momentum Tools and analytics</h2>
+    <p>On the separate Momentum Tools site, Google Analytics 4 counts visits and tool use only with your permission. You can refuse or withdraw permission in <a href="https://tools.momentum-habits.com/cookies/">Cookie settings</a>. See the <a href="https://tools.momentum-habits.com/privacy/">Tools privacy policy</a>. Analytics consent does not authorize advertising.</p>
+    <h2>Google AdSense</h2>
+    <p>AdSense ads are off. We do not set advertising cookies. If we introduce ads, we will identify the partners, purposes and storage periods before activation. With your consent, Google and selected partners may use cookies, device identifiers, IP address and browsing activity on this and other sites to deliver, measure or personalize ads. We will not use tracker entries or tool inputs for advertising.</p>
+    <p>You will be able to accept, refuse, customize or withdraw consent in privacy settings. Refusing will not prevent access. Withdrawal applies to future processing. Learn <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses data</a> and manage personalization in <a href="https://myadcenter.google.com/">My Ad Center</a>.</p>
 
     <h2>With a Momentum Cloud account (optional)</h2>
     <ul>
       <li><b>What we store:</b> your e-mail address and whether it is confirmed, a password hash (bcrypt), the hash of your recovery code, your first name and language if you entered them, session tokens (hashed), optional push notification subscriptions, optional two-factor secret, and your synced data.</li>
-      <li><b>Your synced data is encrypted on your device</b> (AES-256-GCM) before upload. The key never leaves your device in clear; the server only keeps it wrapped by your password and by your recovery code. The server cannot read your habits, tasks, notes or moods.</li>
+      <li><b>Your synced data is encrypted on your device</b> (AES-256-GCM) before upload. The key never leaves your device in clear; the server only keeps it wrapped by your password and by your recovery code. The server cannot read the encrypted backup. Some features send separate summaries as described below.</li>
       <li><b>What the server can read:</b> a small digest needed for reminders and the buddy challenge: habit names with their reminder times for the coming days, today's done/total counters, your best streak, your language and time zone.</li>
       <li><b>Buddy challenge:</b> if you link with a friend, they see your first name, today's done/total counters and your best streak. Nothing else. You can remove the link at any time.</li>
       <li><b>AI coach:</b> only when you click "Write with AI", a text summary of your week (success rates, habit names, streaks) is sent to Anthropic's API to write the review. It is not used otherwise.</li>
@@ -55,6 +60,7 @@
     <p>Paid programs are unlocked with a code checked on your device. No payment data is processed in the app.</p>
 
     <h2>Your rights</h2>
+    <p>Contact Ziad El Alami, the data controller, for access, correction, erasure, restriction, objection or portability where applicable. You may lodge a complaint with your local authority or the Spanish <a href="https://www.aepd.es/">AEPD</a>.</p>
     <p>You can export all your data at any time (Settings → Export), delete it from the device (Settings → Erase everything) and delete your account. For any question or request, write to <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p>
   </section>
 
@@ -62,15 +68,20 @@
 
   <section id="fr" lang="fr">
     <h1>Politique de confidentialité</h1>
-    <p class="meta">Momentum, suivi d’habitudes et de tâches · éditée par Ziad El Alami · mise à jour le 1er décembre 2026 · contact : <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
+    <p class="meta">Momentum, suivi d’habitudes et de tâches · éditée par Ziad El Alami · mise à jour le 27 décembre 2026 · contact : <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
 
     <h2>En bref</h2>
-    <p><b>Sans compte, rien ne quitte votre appareil.</b> Habitudes, tâches, notes et humeurs sont stockées dans votre navigateur uniquement. Pas de statistiques d’audience, pas de traceurs, pas de cookies publicitaires.</p>
+    <p>Momentum conserve vos habitudes, tâches, notes et humeurs dans votre navigateur, sauf si vous utilisez des fonctions en ligne comme la synchronisation. Pour afficher et sécuriser le site, l’hébergeur reçoit des données techniques comme votre adresse IP et la page demandée. Le suivi d’habitudes n’utilise pas Google Analytics.</p>
+    <h2>Momentum Tools et mesure d’audience</h2>
+    <p>Sur le site distinct Momentum Tools, Google Analytics 4 mesure les visites et l’utilisation des outils uniquement avec votre accord. Vous pouvez refuser ou retirer cet accord dans <a href="https://tools.momentum-habits.com/fr/cookies/">Gérer les cookies</a>. Consultez la <a href="https://tools.momentum-habits.com/fr/privacy/">politique de confidentialité des outils</a>. L’accord pour les statistiques ne vaut pas accord pour la publicité.</p>
+    <h2>Google AdSense</h2>
+    <p>Les annonces AdSense sont désactivées. Nous ne déposons aucun cookie publicitaire. Avant toute activation, nous préciserons les partenaires, les finalités et les durées de conservation. Avec votre accord, Google et les partenaires sélectionnés pourront utiliser des cookies, des identifiants d’appareil, votre adresse IP et votre navigation sur ce site et d’autres sites pour diffuser, mesurer ou personnaliser des annonces. Nous exclurons de la publicité les données du suivi d’habitudes et les saisies dans les outils.</p>
+    <p>Vous pourrez accepter, refuser, personnaliser ou retirer votre accord dans les paramètres de confidentialité. Le refus préservera votre accès au service. Le retrait prendra effet pour les traitements futurs. Consultez <a href="https://policies.google.com/technologies/partner-sites?hl=fr">l’utilisation des données par Google</a> et gérez la personnalisation dans <a href="https://myadcenter.google.com/">Mes préférences publicitaires</a>.</p>
 
     <h2>Avec un compte Momentum Cloud (optionnel)</h2>
     <ul>
       <li><b>Ce que nous stockons :</b> votre e-mail et son état de confirmation, une empreinte du mot de passe (bcrypt), l’empreinte du code de secours, votre prénom et votre langue si renseignés, les jetons de session (hachés), les abonnements aux notifications push si activés, le secret de double authentification si activée, et vos données synchronisées.</li>
-      <li><b>Vos données synchronisées sont chiffrées sur votre appareil</b> (AES-256-GCM) avant l’envoi. La clé ne quitte jamais l’appareil en clair ; le serveur n’en garde qu’une version enveloppée par votre mot de passe et par votre code de secours. Le serveur ne peut pas lire vos habitudes, tâches, notes ni humeurs.</li>
+      <li><b>Vos données synchronisées sont chiffrées sur votre appareil</b> (AES-256-GCM) avant l’envoi. La clé ne quitte jamais l’appareil en clair ; le serveur n’en garde qu’une version enveloppée par votre mot de passe et par votre code de secours. Le serveur ne peut pas lire la sauvegarde chiffrée. Certaines fonctions envoient séparément les résumés décrits ci-dessous.</li>
       <li><b>Ce que le serveur peut lire :</b> un petit résumé nécessaire aux rappels et au défi entre amis : noms des habitudes avec leurs heures de rappel pour les jours à venir, compteurs du jour (faites/total), meilleure série, langue et fuseau horaire.</li>
       <li><b>Défi entre amis :</b> si vous vous liez à un ami, il voit votre prénom, vos compteurs du jour et votre meilleure série. Rien d’autre. Vous pouvez rompre le lien à tout moment.</li>
       <li><b>Coach IA :</b> uniquement quand vous cliquez sur « Rédiger avec l’IA », un résumé textuel de votre semaine (taux de réussite, noms des habitudes, séries) est envoyé à l’API d’Anthropic pour rédiger le bilan. Il n’est pas utilisé autrement.</li>
@@ -93,7 +104,33 @@
     <p>Les programmes payants se débloquent avec un code vérifié sur votre appareil. Aucune donnée de paiement n’est traitée dans l’application.</p>
 
     <h2>Vos droits</h2>
+    <p>Contactez Ziad El Alami, responsable du traitement, pour exercer vos droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité selon votre situation. Vous pouvez saisir votre autorité locale ou l’autorité espagnole <a href="https://www.aepd.es/">AEPD</a>.</p>
     <p>Vous pouvez exporter toutes vos données à tout moment (Réglages → Exporter), les effacer de l’appareil (Réglages → Tout effacer) et supprimer votre compte. Pour toute question ou demande : <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a>.</p>
+  </section>
+  <hr>
+  <section id="es" lang="es">
+    <h1>Política de privacidad</h1>
+    <p class="meta">Momentum, seguimiento de hábitos y tareas · Responsable del tratamiento Ziad El Alami · Actualizada el 27 de diciembre de 2026 · <a href="mailto:elalamiz605@gmail.com">elalamiz605@gmail.com</a></p>
+    <h2>Datos locales</h2>
+    <p>Los hábitos, tareas, notas y estados de ánimo se guardan en tu navegador salvo que uses funciones en línea como la sincronización. El alojamiento recibe datos técnicos como la dirección IP y la página solicitada para servir y proteger el sitio. El gestor de hábitos no usa Google Analytics.</p>
+    <h2>Momentum Tools y analítica</h2>
+    <p>En el sitio independiente Momentum Tools, Google Analytics 4 mide visitas y uso de herramientas solo con tu consentimiento. Puedes rechazarlo o retirarlo en <a href="https://tools.momentum-habits.com/es/cookies/">Configurar cookies</a>. Consulta la <a href="https://tools.momentum-habits.com/es/privacy/">política de privacidad de las herramientas</a>. El consentimiento para estadísticas no autoriza la publicidad.</p>
+    <h2>Google AdSense</h2>
+    <p>Los anuncios de AdSense están desactivados. No instalamos cookies publicitarias. Antes de activar la publicidad indicaremos los socios, fines y plazos de conservación. Con tu permiso, Google y los socios seleccionados podrán usar cookies, identificadores del dispositivo, dirección IP y actividad de navegación en este y otros sitios para mostrar, medir o personalizar anuncios. Excluiremos de la publicidad los registros de hábitos y las entradas de las herramientas.</p>
+    <p>Podrás aceptar, rechazar, personalizar o retirar tu consentimiento en los ajustes de privacidad. Rechazar no impedirá el acceso. La retirada se aplicará a los tratamientos futuros. Consulta <a href="https://policies.google.com/technologies/partner-sites?hl=es">cómo utiliza Google los datos</a> y gestiona la personalización en <a href="https://myadcenter.google.com/">Mi centro de anuncios</a>.</p>
+    <h2>Cuenta opcional de Momentum Cloud</h2>
+    <ul>
+      <li>Guardamos el correo y su estado de confirmación, las huellas de contraseña y código de recuperación, nombre e idioma opcionales, huellas de los tokens de sesión, suscripciones a notificaciones y secreto de doble factor si los activas. Bird (región UE) envía un enlace de confirmación de un solo uso que caduca en 48 horas y se almacena como hash.</li>
+      <li>La copia sincronizada se cifra en tu dispositivo con AES-256-GCM. El servidor conserva la clave protegida por tu contraseña y código de recuperación. Usamos HTTPS y PostgreSQL en Render (Oregón, Estados Unidos).</li>
+      <li>Por separado, el servidor puede leer nombres y horarios de hábitos para recordatorios, progreso diario, mejor racha, idioma y zona horaria. Tu compañero vinculado ve tu nombre, progreso diario y mejor racha. Puedes desvincularlo. Los miembros del grupo ven tu nombre, tasa de éxito semanal, mejor racha y días perfectos hasta que salgas. Las invitaciones vinculan cuentas para conceder días Pro.</li>
+      <li>Si solicitas una reseña con IA, enviamos a Anthropic un resumen semanal con nombres de hábitos, tasas de éxito y rachas. Stripe gestiona los pagos Pro sin facilitarnos tu número de tarjeta. Conservamos tu identificador de cliente y vencimiento de Pro.</li>
+      <li>Los informes técnicos de errores incluyen mensaje, archivo, línea, página, versión y navegador. Se eliminan en 30 días. Puedes desactivarlos en los ajustes de Momentum Cloud.</li>
+      <li>Conservamos los datos mientras exista la cuenta. Eliminarla borra también suscripciones y vínculos. Las sesiones caducan en 30 días. Hay bloqueo tras fallos repetidos, doble factor opcional y cierre por dispositivo. Consulta la <a href="https://github.com/elalamiz605-tech/suivi-habitudes/blob/main/SECURITY.md">política de seguridad</a>.</li>
+    </ul>
+    <h2>Otros servicios y enlaces</h2>
+    <p>La sincronización opcional con GitHub guarda datos en un gist de tu cuenta. El token permanece en el navegador y se aplica la política de GitHub. Los enlaces de afiliación de Amazon se identifican y pueden generar comisiones sin coste adicional. Al abrirlos se aplica la política de Amazon. Los códigos de programas se comprueban localmente sin procesar datos de pago en la aplicación.</p>
+    <h2>Tus derechos</h2>
+    <p>En Ajustes puedes exportar tus datos, borrar los datos locales o eliminar la cuenta. Escribe al responsable para solicitar acceso, rectificación, supresión, limitación, oposición o portabilidad cuando corresponda. Puedes reclamar ante la <a href="https://www.aepd.es/">AEPD</a> o tu autoridad local.</p>
   </section>
 </main>
 </body>
