@@ -1009,7 +1009,8 @@ function splash() {
   const el = document.getElementById('splash');
   if (!el) return;
   const s = st();
-  if (V.needsOnboarding(s)) { el.remove(); return; }
+  // Installed apps should open directly to the dashboard, not replay the intro.
+  if (V.needsOnboarding(s) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { el.remove(); return; }
   document.body.classList.add('introducing');
   setMood('calm');
   const stage = document.getElementById('splash-stage');
